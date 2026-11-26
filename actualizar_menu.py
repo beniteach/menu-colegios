@@ -81,7 +81,7 @@ def buscar_menu_jose(hoy: date) -> list[str]:
         soup = BeautifulSoup(resp.text, "html.parser")
         for a in soup.find_all("a", href=True):
             href_abs = urljoin(URL_JOSE_WEB, a["href"]).split("#")[0]
-            if re.search(rf"MENU_.*GNR.*_{re.escape(sufijo)}\.pdf(\?.*)?$", href_abs, re.IGNORECASE):
+            if re.search(rf"MENU_10_GNR.*_{re.escape(sufijo)}\.pdf(\?.*)?$", href_abs, re.IGNORECASE):
                 encontrados.append(href_abs)
     except requests.RequestException:
         pass
@@ -115,11 +115,11 @@ def main() -> None:
         lineas.append("• No se ha encontrado enlace del mes en curso.")
 
     lineas.append("")
-    lineas.append("🏫 Jose (GSD General):")
+    lineas.append("🏫 Jose (MENU_10_GNR):")
     if enlaces_jose:
         lineas.extend(f"• {u}" for u in enlaces_jose)
     else:
-        lineas.append("• No se ha encontrado PDF general del mes en curso.")
+        lineas.append("• No se ha encontrado PDF MENU_10_GNR del mes en curso.")
 
     mensaje = "\n".join(lineas)
     print(mensaje)
