@@ -70,8 +70,8 @@ def buscar_menu_jose(hoy: date) -> list[str]:
         resp.raise_for_status()
         soup = BeautifulSoup(resp.text, "html.parser")
         for a in soup.find_all("a", href=True):
-            href_abs = urljoin(URL_JOSE_WEB, a["href"])
-            if re.search(rf"_{re.escape(sufijo)}\.pdf(\?.*)?$", href_abs, re.IGNORECASE):
+             href_abs = urljoin(URL_JOSE_WEB, a["href"]).split("#")[0]
+            if re.search(rf"MENU_.*GNR.*_{re.escape(sufijo)}\.pdf(\?.*)?$", href_abs, re.IGNORECASE):
                 encontrados.append(href_abs)
     except requests.RequestException:
         pass
