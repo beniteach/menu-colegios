@@ -1,0 +1,118 @@
+from datetime import date
+import os
+import re
+from urllib.parse import urljoin
+import requests
+from bs4 import BeautifulSoup
+
+URL_ADRIANA = "https://stma-alcorcon.centrosfest.net/informacionalasfamilias/servicioscomplementarios/comedor/menuscomedor/"
+URL_JOSE_WEB = "https://www.gsdeducacion.com/Colegios/GsdLasRozas"
+PLANTILLA_JOSE_PDF = "https://www.gsdeducacion.com/pdf/comedor/MENU_10_GNR_LR_{yy}_{mm}.pdf"
+
+MESES_ES = {
+    1: "enero",
+    2: "febrero",
+    3: "marzo",
+    4: "abril",
+    5: "mayo",
+    6: "junio",
+    7: "julio",
+    8: "agosto",
+    9: "septiembre",
+    10: "octubre",
+    11: "noviembre",
+    12: "diciembre",
+}
+
+def enviar_telegram(texto: str) -> None:
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if not token or not chat_id:
+        print("Faltan TELEGRAM_BOT_TOKEN o TELEGRAM_CHAT_ID en variables de entorno.")
+        return
+
+    url = f"https://api.telegram.org/bot{token}/sendMessage"
+    resp = requests.post(url, json={"chat_id": chat_id, "text": texto}, timeout=15)
+    resp.raise_for_status()
+
+def buscar_menu_adriana(hoy: date) -> list[str]:
+    mes_nombre = MESES_ES[hoy.month]
+    anio_str = str(hoy.year)
+    resp = requests.get(URL_ADRIANA, timeout=15)
+    resp.raise_for_status()
+    soup = BeautifulSoup(resp.text, "html.parser")
+
+    enlaces = []
+    for a in soup.find_all("a", href=True):
+        href = a["href"]
+        texto_contexto = " ".join([
+            a.get_text(" ", strip=True),
+            a.parent.get_text(" ", strip=True) if a.parent else "",
+            href,
+        ]).lower()
+
+        if mes_nombre in texto_contexto and (anio_str in texto_contexto or hoy.strftime("%y_%m") in texto_contexto):
+            match = re.search(r"drive\.google\.com/file/d/([a-zA-Z0-9_-]+)", href)
+            if match:
+                file_id = match.group(1)
+                enlaces.append(f"https://drive.google.com/uc?export=download&id={file_id}")
+            else:
+                enlaces.append(urljoin(URL_ADRIANA, href))
+
+    return list(dict.fromkeys(enlaces))
+
+def buscar_menu_jose(hoy: date) -> list[str]:
+    sufijo = hoy.strftime("%y_%m")  # Ej. "26_11"
+    encontrados = []
+
+    try:
+        resp = requests.get(URL_JOSE_WEB, timeout=15)
+        resp.raise_for_status()
+        soup = BeautifulSoup(resp.text, "html.parser")
+        for a in soup.find_all("a", href=True):
+            href_abs = urljoin(URL_JOSE_WEB, a["href"])
+            if re.search(rf"_{re.escape(sufijo)}\.pdf(\?.*)?$", href_abs, re.IGNORECASE):
+                encontrados.append(href_abs)
+    except requests.RequestException:
+        pass
+
+    if not encontrados:
+        yy, mm = sufijo.split("_")
+        url_directa = PLANTILLA_JOSE_PDF.format(yy=yy, mm=mm)
+        try:
+            r = requests.head(url_directa, timeout=10, allow_redirects=True)
+            if r.status_code == 200:
+                encontrados.append(url_directa)
+        except requests.RequestException:
+            pass
+
+    return list(dict.fromkeys(encontrados))
+
+def main() -> None:
+    hoy = date.today()
+    mes_etiqueta = f"{MESES_ES[hoy.month].capitalize()} {hoy.year} ({hoy.strftime('%y_%m')})"
+
+    enlaces_adriana = buscar_menu_adriana(hoy)
+    enlaces_jose = buscar_menu_jose(hoy)
+
+    lineas = [f"📅 Revisión menús — {mes_etiqueta}", ""]
+
+    lineas.append("👧 Adriana (Drive / Web):")
+    if enlaces_adriana:
+        lineas.extend(f"• {u}" for u in enlaces_adriana)
+    else:
+        lineas.append("• No se ha encontrado enlace del mes en curso.")
+
+    lineas.append("")
+    lineas.append("🏫 Jose (GSD):")
+    if enlaces_jose:
+        lineas.extend(f"• {u}" for u in enlaces_jose)
+    else:
+        lineas.append("• No se ha encontrado PDF del mes en curso.")
+
+    mensaje = "\n".join(lineas)
+    print(mensaje)
+    enviar_telegram(mensaje)
+
+if __name__ == "__main__":
+    main()
