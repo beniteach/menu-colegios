@@ -24,6 +24,7 @@ MESES_ES = {
     12: "diciembre",
 }
 
+
 def enviar_telegram(texto: str) -> None:
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
@@ -33,7 +34,10 @@ def enviar_telegram(texto: str) -> None:
 
     url = f"https://api.telegram.org/bot{token}/sendMessage"
     resp = requests.post(url, json={"chat_id": chat_id, "text": texto}, timeout=15)
+    if not resp.ok:
+        print("Detalle Telegram:", resp.status_code, resp.text)
     resp.raise_for_status()
+
 
 def buscar_menu_adriana(hoy: date) -> list[str]:
     mes_nombre = MESES_ES[hoy.month]
@@ -44,7 +48,10 @@ def buscar_menu_adriana(hoy: date) -> list[str]:
 
     enlaces = []
     for a in soup.find_all("a", href=True):
-        href = a["href"]
+        href = a["href"].strip()
+        if not href or href.startswith("#"):
+            continue
+
         texto_contexto = " ".join([
             a.get_text(" ", strip=True),
             a.parent.get_text(" ", strip=True) if a.parent else "",
@@ -57,12 +64,15 @@ def buscar_menu_adriana(hoy: date) -> list[str]:
                 file_id = match.group(1)
                 enlaces.append(f"https://drive.google.com/uc?export=download&id={file_id}")
             else:
-                enlaces.append(urljoin(URL_ADRIANA, href))
+                url_limpia = urljoin(URL_ADRIANA, href).split("#")[0]
+                if url_limpia.rstrip("/") != URL_ADRIANA.rstrip("/"):
+                    enlaces.append(url_limpia)
 
     return list(dict.fromkeys(enlaces))
 
+
 def buscar_menu_jose(hoy: date) -> list[str]:
-    sufijo = hoy.strftime("%y_%m")  # Ej. "26_11"
+    sufijo = hoy.strftime("%y_%m")
     encontrados = []
 
     try:
@@ -70,7 +80,7 @@ def buscar_menu_jose(hoy: date) -> list[str]:
         resp.raise_for_status()
         soup = BeautifulSoup(resp.text, "html.parser")
         for a in soup.find_all("a", href=True):
-             href_abs = urljoin(URL_JOSE_WEB, a["href"]).split("#")[0]
+            href_abs = urljoin(URL_JOSE_WEB, a["href"]).split("#")[0]
             if re.search(rf"MENU_.*GNR.*_{re.escape(sufijo)}\.pdf(\?.*)?$", href_abs, re.IGNORECASE):
                 encontrados.append(href_abs)
     except requests.RequestException:
@@ -88,6 +98,7 @@ def buscar_menu_jose(hoy: date) -> list[str]:
 
     return list(dict.fromkeys(encontrados))
 
+
 def main() -> None:
     hoy = date.today()
     mes_etiqueta = f"{MESES_ES[hoy.month].capitalize()} {hoy.year} ({hoy.strftime('%y_%m')})"
@@ -97,22 +108,23 @@ def main() -> None:
 
     lineas = [f"📅 Revisión menús — {mes_etiqueta}", ""]
 
-    lineas.append("👧 Adriana (Drive / Web):")
+    lineas.append("👧 Adriana:")
     if enlaces_adriana:
         lineas.extend(f"• {u}" for u in enlaces_adriana)
     else:
         lineas.append("• No se ha encontrado enlace del mes en curso.")
 
     lineas.append("")
-    lineas.append("🏫 Jose (GSD):")
+    lineas.append("🏫 Jose (GSD General):")
     if enlaces_jose:
         lineas.extend(f"• {u}" for u in enlaces_jose)
     else:
-        lineas.append("• No se ha encontrado PDF del mes en curso.")
+        lineas.append("• No se ha encontrado PDF general del mes en curso.")
 
     mensaje = "\n".join(lineas)
     print(mensaje)
     enviar_telegram(mensaje)
+
 
 if __name__ == "__main__":
     main()
