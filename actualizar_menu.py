@@ -1,3 +1,4 @@
+from collections import defaultdict
 from datetime import date
 import io
 import json
@@ -5,7 +6,7 @@ import os
 import re
 from urllib.parse import urljoin
 from bs4 import BeautifulSoup
-from pypdf import PdfReader
+import pdfplumber
 import requests
 
 URL_ADRIANA = "https://stma-alcorcon.centrosfest.net/informacionalasfamilias/servicioscomplementarios/comedor/menuscomedor/"
@@ -113,44 +114,112 @@ def extraer_texto_pdf(url_pdf: str) -> str:
             paginas.append(f"--- Página {idx} ---\n{txt}")
     return "\n\n".join(paginas)
 
+DIAS_SEMANA = ["LUNES", "MARTES", "MIÉRCOLES", "JUEVES", "VIERNES"]
 
 def parsear_menu_jose(texto_pdf: str, hoy: date) -> list[dict]:
-    lineas_pdf = [l.strip() for l in texto_pdf.splitlines() if l.strip()]
-    registros = []
-    dias_semana_actual: list[int] = []
-    elementos_semana: list[str] = []
+    resp = requests.get(url_pdf, timeout=20)
+    resp.raise_for_status()
+    registros = []    
 
-    def volcar_semana(dias: list[int], elementos: list[str]) -> None:
-        if not dias or not elementos:
-            return
-        n_dias = len(dias)
-        bloques = [elementos[i : i + n_dias] for i in range(0, len(elementos), n_dias)]
-        for idx_dia, dia in enumerate(dias):
-            try:
-                fecha_iso = date(hoy.year, hoy.month, dia).isoformat()
-            except ValueError:
+    with pdfplumber.open(io.BytesIO(resp.content)) as pdf:
+        for page in pdf.pages:
+            words = page.extract_words(keep_blank_chars=False)
+            if not words:
                 continue
-            platos_dia = []
-            for bloque in bloques:
-                if idx_dia < len(bloque) and bloque[idx_dia]:
-                    platos_dia.append(bloque[idx_dia])
-            registros.append({
-                "fecha": fecha_iso,
-                "colegio": "jose",
-                "menu": platos_dia,
-            })
 
-    for linea in lineas_pdf:
-        if linea.startswith("--- Página"):
-            continue
-        if re.fullmatch(r"(?:\d{1,2}\s+){2,6}\d{1,2}", linea):
-            volcar_semana(dias_semana_actual, elementos_semana)
-            dias_semana_actual = [int(x) for x in linea.split()]
-            elementos_semana = []
-        elif dias_semana_actual:
-            elementos_semana.append(linea)
+            # Localizamos las cabeceras LUNES..VIERNES para definir los límites X de cada columna
+            cabeceras = {}
+            for w in words:
+                txt_up = w["text"].strip().upper()
+                if txt_up in DIAS_SEMANA and txt_up not in cabeceras:
+                    cabeceras[txt_up] = w
 
-    volcar_semana(dias_semana_actual, elementos_semana)
+            if len(cabeceras) < 3:
+                continue
+
+            # Ordenamos columnas por posición X0
+            cols_orden = sorted(cabeceras.items(), key=lambda item: item[1]["x0"])
+            rangos_x = []
+            for i, (nombre_dia, w_col) in enumerate(cols_orden):
+                x_min = w_col["x0"] - 15
+                if i + 1 < len(cols_orden):
+                    x_max = (w_col["x1"] + cols_orden[i + 1][1]["x0"]) / 2
+                else:
+                    x_max = page.width
+                rangos_x.append((nombre_dia, x_min, x_max))
+
+            # Agrupamos palabras en líneas visuales por coordenada 'top'
+            lineas_visuales = []
+            for w in sorted(words, key=lambda x: (round(x["top"] / 6), x["x0"])):
+                placed = False
+                for grupo in lineas_visuales:
+                    if abs(grupo[0]["top"] - w["top"]) <= 5:
+                        grupo.append(w)
+                        placed = True
+                        break
+                if not placed:
+                    lineas_visuales.append([w])
+
+            # Detectamos dónde empieza cada semana (líneas que contienen números de día como 2, 9, 16, 23, 30)
+            filas_dias = []
+            for idx_l, grupo in enumerate(lineas_visuales):
+                nums = [
+                    (int(w["text"]), w["x0"])
+                    for w in grupo
+                    if re.fullmatch(r"\d{1,2}", w["text"].strip()) and 1 <= int(w["text"].strip()) <= 31
+                ]
+                if len(nums) >= 1 and any(w["text"].strip().upper() in DIAS_SEMANA for w in grupo):
+                    filas_dias.append((idx_l, grupo[0]["top"], nums))
+
+            # Para cada bloque de semana (desde su fila de cabecera hasta la siguiente)
+            for s_idx, (idx_inicio, top_inicio, nums) in enumerate(filas_dias):
+                top_fin = filas_dias[s_idx + 1][1] - 4 if s_idx + 1 < len(filas_dias) else page.height
+
+                # Asociamos cada número de día a su columna más cercana en X
+                dia_por_col = {}
+                for num_dia, x_num in nums:
+                    mejor_col = min(
+                        range(len(rangos_x)),
+                        key=lambda c: abs(((rangos_x[c][1] + rangos_x[c][2]) / 2) - x_num),
+                    )
+                    dia_por_col[mejor_col] = num_dia
+
+                # Recogemos el texto de cada columna dentro del rango vertical de esta semana
+                platos_col = defaultdict(list)
+                for grupo in lineas_visuales:
+                    y_mid = sum(w["top"] for w in grupo) / len(grupo)
+                    if not (top_inicio + 4 < y_mid < top_fin):
+                        continue
+
+                    # Agrupamos palabras de esa línea por columna
+                    por_c = defaultdict(list)
+                    for w in sorted(grupo, key=lambda x: x["x0"]):
+                        texto_w = w["text"].strip()
+                        if texto_w.upper() in DIAS_SEMANA:
+                            continue
+                        cx = (w["x0"] + w["x1"]) / 2
+                        for c_idx, (_, x_min, x_max) in enumerate(rangos_x):
+                            if x_min <= cx < x_max:
+                                por_c[c_idx].append(texto_w)
+                                break
+
+                    for c_idx, partes in por_c.items():
+                        if c_idx in dia_por_col:
+                            linea_limpia = " ".join(partes).strip()
+                            if linea_limpia and not re.fullmatch(r"\d{1,2}", linea_limpia):
+                                platos_col[c_idx].append(linea_limpia)
+
+                for c_idx, dia_num in dia_por_col.items():
+                    try:
+                        fecha_iso = date(hoy.year, hoy.month, dia_num).isoformat()
+                    except ValueError:
+                        continue
+                    registros.append({
+                        "fecha": fecha_iso,
+                        "colegio": "jose",
+                        "menu": platos_col.get(c_idx, []),
+                    })
+    
     return registros
 
 
@@ -179,7 +248,7 @@ def main() -> None:
     menu_jose = []
     if enlaces_jose:
         texto_jose = extraer_texto_pdf(enlaces_jose[0])
-        menu_jose = parsear_menu_jose(texto_jose, hoy)
+        menu_jose = parsear_menu_jose(enlaces_jose[0], hoy)
 
     with open("menu.json", "w", encoding="utf-8") as f:
         json.dump(menu_jose, f, ensure_ascii=False, indent=2)
