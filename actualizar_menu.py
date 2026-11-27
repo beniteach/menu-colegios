@@ -111,6 +111,50 @@ def extraer_texto_pdf(url_pdf: str) -> str:
             paginas.append(f"--- Página {idx} ---\n{txt}")
     return "\n\n".join(paginas)
 
+import json
+
+
+def parsear_menu_jose(texto_pdf: str, hoy: date) -> list[dict]:
+    lineas = [l.strip() for l in texto_pdf.splitlines() if l.strip()]
+    registros = []
+    dias_semana_actual: list[int] = []
+    elementos_semana: list[str] = []
+
+    def volcar_semana(dias: list[int], elementos: list[str]) -> None:
+        if not dias or not elementos:
+            return
+        n_dias = len(dias)
+        # Agrupamos los elementos en bloques del tamaño de la semana (p. ej., 5 días: L a V)
+        bloques = [elementos[i : i + n_dias] for i in range(0, len(elementos), n_dias)]
+        for idx_dia, dia in enumerate(dias):
+            try:
+                fecha_iso = date(hoy.year, hoy.month, dia).isoformat()
+            except ValueError:
+                continue
+            platos_dia = []
+            for bloque in bloques:
+                if idx_dia < len(bloque) and bloque[idx_dia]:
+                    platos_dia.append(bloque[idx_dia])
+            registros.append({
+                "fecha": fecha_iso,
+                "colegio": "jose",
+                "menu": platos_dia,
+            })
+
+    for linea in lineas:
+        if linea.startswith("--- Página"):
+            continue
+        # Detecta una línea de días de la semana, como "2 3 4 5 6" o "9 10 11 12 13"
+        if re.fullmatch(r"(?:\d{1,2}\s+){2,6}\d{1,2}", linea):
+            volcar_semana(dias_semana_actual, elementos_semana)
+            dias_semana_actual = [int(x) for x in linea.split()]
+            elementos_semana = []
+        elif dias_semana_actual:
+            elementos_semana.append(linea)
+
+    volcar_semana(dias_semana_actual, elementos_semana)
+    return registros
+
 
 def main() -> None:
     hoy = date.today()
