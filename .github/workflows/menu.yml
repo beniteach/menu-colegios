@@ -22,7 +22,7 @@ jobs:
           python-version: "3.11"
 
       - name: Instalar dependencias
-        run: pip install requests beautifulsoup4 pypdf
+        run: pip install requests beautifulsoup4 pdfplumber
 
       - name: Ejecutar script de menus
         env:
