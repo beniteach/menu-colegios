@@ -28,6 +28,8 @@ MESES_ES = {
     12: "diciembre",
 }
 
+DIAS_SEMANA = ["LUNES", "MARTES", "MIÉRCOLES", "JUEVES", "VIERNES"]
+
 
 def enviar_telegram(texto: str) -> None:
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
@@ -103,23 +105,11 @@ def buscar_menu_jose(hoy: date) -> list[str]:
     return list(dict.fromkeys(encontrados))
 
 
-def extraer_texto_pdf(url_pdf: str) -> str:
+def parsear_menu_jose_grid(url_pdf: str, hoy: date) -> list[dict]:
     resp = requests.get(url_pdf, timeout=20)
     resp.raise_for_status()
-    reader = PdfReader(io.BytesIO(resp.content))
-    paginas = []
-    for idx, page in enumerate(reader.pages, start=1):
-        txt = (page.extract_text() or "").strip()
-        if txt:
-            paginas.append(f"--- Página {idx} ---\n{txt}")
-    return "\n\n".join(paginas)
 
-DIAS_SEMANA = ["LUNES", "MARTES", "MIÉRCOLES", "JUEVES", "VIERNES"]
-
-def parsear_menu_jose(texto_pdf: str, hoy: date) -> list[dict]:
-    resp = requests.get(url_pdf, timeout=20)
-    resp.raise_for_status()
-    registros = []    
+    registros = []
 
     with pdfplumber.open(io.BytesIO(resp.content)) as pdf:
         for page in pdf.pages:
@@ -127,7 +117,6 @@ def parsear_menu_jose(texto_pdf: str, hoy: date) -> list[dict]:
             if not words:
                 continue
 
-            # Localizamos las cabeceras LUNES..VIERNES para definir los límites X de cada columna
             cabeceras = {}
             for w in words:
                 txt_up = w["text"].strip().upper()
@@ -137,7 +126,6 @@ def parsear_menu_jose(texto_pdf: str, hoy: date) -> list[dict]:
             if len(cabeceras) < 3:
                 continue
 
-            # Ordenamos columnas por posición X0
             cols_orden = sorted(cabeceras.items(), key=lambda item: item[1]["x0"])
             rangos_x = []
             for i, (nombre_dia, w_col) in enumerate(cols_orden):
@@ -148,7 +136,6 @@ def parsear_menu_jose(texto_pdf: str, hoy: date) -> list[dict]:
                     x_max = page.width
                 rangos_x.append((nombre_dia, x_min, x_max))
 
-            # Agrupamos palabras en líneas visuales por coordenada 'top'
             lineas_visuales = []
             for w in sorted(words, key=lambda x: (round(x["top"] / 6), x["x0"])):
                 placed = False
@@ -160,7 +147,6 @@ def parsear_menu_jose(texto_pdf: str, hoy: date) -> list[dict]:
                 if not placed:
                     lineas_visuales.append([w])
 
-            # Detectamos dónde empieza cada semana (líneas que contienen números de día como 2, 9, 16, 23, 30)
             filas_dias = []
             for idx_l, grupo in enumerate(lineas_visuales):
                 nums = [
@@ -171,11 +157,9 @@ def parsear_menu_jose(texto_pdf: str, hoy: date) -> list[dict]:
                 if len(nums) >= 1 and any(w["text"].strip().upper() in DIAS_SEMANA for w in grupo):
                     filas_dias.append((idx_l, grupo[0]["top"], nums))
 
-            # Para cada bloque de semana (desde su fila de cabecera hasta la siguiente)
             for s_idx, (idx_inicio, top_inicio, nums) in enumerate(filas_dias):
                 top_fin = filas_dias[s_idx + 1][1] - 4 if s_idx + 1 < len(filas_dias) else page.height
 
-                # Asociamos cada número de día a su columna más cercana en X
                 dia_por_col = {}
                 for num_dia, x_num in nums:
                     mejor_col = min(
@@ -184,14 +168,12 @@ def parsear_menu_jose(texto_pdf: str, hoy: date) -> list[dict]:
                     )
                     dia_por_col[mejor_col] = num_dia
 
-                # Recogemos el texto de cada columna dentro del rango vertical de esta semana
                 platos_col = defaultdict(list)
                 for grupo in lineas_visuales:
                     y_mid = sum(w["top"] for w in grupo) / len(grupo)
                     if not (top_inicio + 4 < y_mid < top_fin):
                         continue
 
-                    # Agrupamos palabras de esa línea por columna
                     por_c = defaultdict(list)
                     for w in sorted(grupo, key=lambda x: x["x0"]):
                         texto_w = w["text"].strip()
@@ -219,7 +201,7 @@ def parsear_menu_jose(texto_pdf: str, hoy: date) -> list[dict]:
                         "colegio": "jose",
                         "menu": platos_col.get(c_idx, []),
                     })
-    
+
     return registros
 
 
@@ -247,8 +229,7 @@ def main() -> None:
 
     menu_jose = []
     if enlaces_jose:
-        texto_jose = extraer_texto_pdf(enlaces_jose[0])
-        menu_jose = parsear_menu_jose(enlaces_jose[0], hoy)
+        menu_jose = parsear_menu_jose_grid(enlaces_jose[0], hoy)
 
     with open("menu.json", "w", encoding="utf-8") as f:
         json.dump(menu_jose, f, ensure_ascii=False, indent=2)
