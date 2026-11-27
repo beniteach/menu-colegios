@@ -1,4 +1,6 @@
 from datetime import date
+import io
+from pypdf import PdfReader
 import os
 import re
 from urllib.parse import urljoin
@@ -98,6 +100,17 @@ def buscar_menu_jose(hoy: date) -> list[str]:
 
     return list(dict.fromkeys(encontrados))
 
+def extraer_texto_pdf(url_pdf: str) -> str:
+    resp = requests.get(url_pdf, timeout=20)
+    resp.raise_for_status()
+    reader = PdfReader(io.BytesIO(resp.content))
+    paginas = []
+    for idx, page in enumerate(reader.pages, start=1):
+        txt = (page.extract_text() or "").strip()
+        if txt:
+            paginas.append(f"--- Página {idx} ---\n{txt}")
+    return "\n\n".join(paginas)
+
 
 def main() -> None:
     hoy = date.today()
@@ -105,6 +118,10 @@ def main() -> None:
 
     enlaces_adriana = buscar_menu_adriana(hoy)
     enlaces_jose = buscar_menu_jose(hoy)
+    if enlaces_jose:
+        texto_jose = extraer_texto_pdf(enlaces_jose[0])
+        print("--- EXTRACTO PDF JOSE ---")
+        print(texto_jose[:1200])
 
     lineas = [f"📅 Revisión menús — {mes_etiqueta}", ""]
 
