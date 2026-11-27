@@ -164,8 +164,17 @@ def main() -> None:
     enlaces_jose = buscar_menu_jose(hoy)
     if enlaces_jose:
         texto_jose = extraer_texto_pdf(enlaces_jose[0])
-        print("--- EXTRACTO PDF JOSE ---")
-        print(texto_jose[:1200])
+        menu_jose = parsear_menu_jose(texto_jose, hoy)
+
+    with open("menu.json", "w", encoding="utf-8") as f:
+        json.dump(menu_jose, f, ensure_ascii=False, indent=2)
+
+    hoy_iso = hoy.isoformat()
+    platos_hoy = [r["menu"] for r in menu_jose if r["fecha"] == hoy_iso]
+    if platos_hoy:
+        lineas.append("")
+        lineas.append(f"🍽️ Hoy ({hoy_iso}) — Jose:")
+        lineas.extend(f"  - {item}" for item in platos_hoy[0])
 
     lineas = [f"📅 Revisión menús — {mes_etiqueta}", ""]
 
