@@ -110,79 +110,89 @@ def parsear_menu_jose_grid(url_pdf: str, hoy: date) -> list[dict]:
     resp.raise_for_status()
 
     registros = []
-
     with pdfplumber.open(io.BytesIO(resp.content)) as pdf:
         for page in pdf.pages:
             words = page.extract_words(keep_blank_chars=False)
             if not words:
                 continue
 
-            cabeceras = {}
-            for w in words:
-                txt_up = w["text"].strip().upper()
-                if txt_up in DIAS_SEMANA and txt_up not in cabeceras:
-                    cabeceras[txt_up] = w
-
-            if len(cabeceras) < 3:
-                continue
-
-            cols_orden = sorted(cabeceras.items(), key=lambda item: item[1]["x0"])
-            rangos_x = []
-            for i, (nombre_dia, w_col) in enumerate(cols_orden):
-                x_min = w_col["x0"] - 15
-                if i + 1 < len(cols_orden):
-                    x_max = (w_col["x1"] + cols_orden[i + 1][1]["x0"]) / 2
-                else:
-                    x_max = page.width
-                rangos_x.append((nombre_dia, x_min, x_max))
-
+            # Agrupamos palabras en líneas visuales por coordenada 'top'
             lineas_visuales = []
             for w in sorted(words, key=lambda x: (round(x["top"] / 6), x["x0"])):
                 placed = False
                 for grupo in lineas_visuales:
-                    if abs(grupo[0]["top"] - w["top"]) <= 5:
+                    if abs(grupo[0]["top"] - w["top"]) <= 6:
                         grupo.append(w)
                         placed = True
                         break
                 if not placed:
                     lineas_visuales.append([w])
 
-            filas_dias = []
+            # Buscamos líneas que contengan números de día (1..31) y nombres de día de la semana
+            filas_semana = []
             for idx_l, grupo in enumerate(lineas_visuales):
-                nums = [
-                    (int(w["text"]), w["x0"])
-                    for w in grupo
-                    if re.fullmatch(r"\d{1,2}", w["text"].strip()) and 1 <= int(w["text"].strip()) <= 31
-                ]
-                if len(nums) >= 1 and any(w["text"].strip().upper() in DIAS_SEMANA for w in grupo):
-                    filas_dias.append((idx_l, grupo[0]["top"], nums))
+                nums = []
+                tiene_dia_semana = False
+                for w in grupo:
+                    txt = w["text"].strip()
+                    txt_up = txt.upper().replace("É", "E")
+                    if txt_up in {"LUNES", "MARTES", "MIERCOLES", "JUEVES", "VIERNES"}:
+                        tiene_dia_semana = True
+                    if re.fullmatch(r"\d{1,2}", txt):
+                        val = int(txt)
+                        if 1 <= val <= 31:
+                            nums.append((val, (w["x0"] + w["x1"]) / 2))
 
-            for s_idx, (idx_inicio, top_inicio, nums) in enumerate(filas_dias):
-                top_fin = filas_dias[s_idx + 1][1] - 4 if s_idx + 1 < len(filas_dias) else page.height
+                if tiene_dia_semana and nums:
+                    filas_semana.append((idx_l, grupo[0]["top"], nums))
+
+            if not filas_semana:
+                continue
+
+            # Definimos los límites X de las 5 columnas a partir de las posiciones X de los días detectados
+            todas_x = sorted(x for _, _, nums in filas_semana for _, x in nums)
+            # Agrupamos posiciones X cercanas (las 5 columnas: L, M, X, J, V)
+            centros_col = []
+            for x in todas_x:
+                if not centros_col or abs(x - centros_col[-1][-1]) > 35:
+                    centros_col.append([x])
+                else:
+                    centros_col[-1].append(x)
+            col_x = [sum(g) / len(g) for g in centros_col[:5]]
+
+            if len(col_x) < 2:
+                continue
+
+            rangos_x = []
+            for i, cx in enumerate(col_x):
+                x_min = 0 if i == 0 else (col_x[i - 1] + cx) / 2
+                x_max = page.width if i + 1 == len(col_x) else (cx + col_x[i + 1]) / 2
+                rangos_x.append((x_min, x_max))
+
+            for s_idx, (_, top_inicio, nums) in enumerate(filas_semana):
+                top_fin = filas_semana[s_idx + 1][1] - 4 if s_idx + 1 < len(filas_semana) else page.height
 
                 dia_por_col = {}
                 for num_dia, x_num in nums:
-                    mejor_col = min(
-                        range(len(rangos_x)),
-                        key=lambda c: abs(((rangos_x[c][1] + rangos_x[c][2]) / 2) - x_num),
-                    )
+                    mejor_col = min(range(len(rangos_x)), key=lambda c: abs(col_x[c] - x_num))
                     dia_por_col[mejor_col] = num_dia
 
                 platos_col = defaultdict(list)
                 for grupo in lineas_visuales:
                     y_mid = sum(w["top"] for w in grupo) / len(grupo)
-                    if not (top_inicio + 4 < y_mid < top_fin):
+                    if not (top_inicio + 3 < y_mid < top_fin):
                         continue
 
                     por_c = defaultdict(list)
                     for w in sorted(grupo, key=lambda x: x["x0"]):
-                        texto_w = w["text"].strip()
-                        if texto_w.upper() in DIAS_SEMANA:
+                        txt = w["text"].strip()
+                        txt_up = txt.upper().replace("É", "E")
+                        if txt_up in {"LUNES", "MARTES", "MIERCOLES", "JUEVES", "VIERNES"}:
                             continue
                         cx = (w["x0"] + w["x1"]) / 2
-                        for c_idx, (_, x_min, x_max) in enumerate(rangos_x):
+                        for c_idx, (x_min, x_max) in enumerate(rangos_x):
                             if x_min <= cx < x_max:
-                                por_c[c_idx].append(texto_w)
+                                por_c[c_idx].append(txt)
                                 break
 
                     for c_idx, partes in por_c.items():
@@ -200,7 +210,7 @@ def parsear_menu_jose_grid(url_pdf: str, hoy: date) -> list[dict]:
                         "fecha": fecha_iso,
                         "colegio": "jose",
                         "menu": platos_col.get(c_idx, []),
-                    })
+                    }) 
 
     return registros
 
@@ -230,6 +240,7 @@ def main() -> None:
     menu_jose = []
     if enlaces_jose:
         menu_jose = parsear_menu_jose_grid(enlaces_jose[0], hoy)
+        print(f"Días parseados Jose: {len(menu_jose)}")
 
     with open("menu.json", "w", encoding="utf-8") as f:
         json.dump(menu_jose, f, ensure_ascii=False, indent=2)
