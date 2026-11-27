@@ -1,11 +1,12 @@
 from datetime import date
 import io
-from pypdf import PdfReader
+import json
 import os
 import re
 from urllib.parse import urljoin
-import requests
 from bs4 import BeautifulSoup
+from pypdf import PdfReader
+import requests
 
 URL_ADRIANA = "https://stma-alcorcon.centrosfest.net/informacionalasfamilias/servicioscomplementarios/comedor/menuscomedor/"
 URL_JOSE_WEB = "https://www.gsdeducacion.com/Colegios/GsdLasRozas"
@@ -100,6 +101,7 @@ def buscar_menu_jose(hoy: date) -> list[str]:
 
     return list(dict.fromkeys(encontrados))
 
+
 def extraer_texto_pdf(url_pdf: str) -> str:
     resp = requests.get(url_pdf, timeout=20)
     resp.raise_for_status()
@@ -111,11 +113,9 @@ def extraer_texto_pdf(url_pdf: str) -> str:
             paginas.append(f"--- Página {idx} ---\n{txt}")
     return "\n\n".join(paginas)
 
-import json
-
 
 def parsear_menu_jose(texto_pdf: str, hoy: date) -> list[dict]:
-    lineas = [l.strip() for l in texto_pdf.splitlines() if l.strip()]
+    lineas_pdf = [l.strip() for l in texto_pdf.splitlines() if l.strip()]
     registros = []
     dias_semana_actual: list[int] = []
     elementos_semana: list[str] = []
@@ -124,7 +124,6 @@ def parsear_menu_jose(texto_pdf: str, hoy: date) -> list[dict]:
         if not dias or not elementos:
             return
         n_dias = len(dias)
-        # Agrupamos los elementos en bloques del tamaño de la semana (p. ej., 5 días: L a V)
         bloques = [elementos[i : i + n_dias] for i in range(0, len(elementos), n_dias)]
         for idx_dia, dia in enumerate(dias):
             try:
@@ -141,10 +140,9 @@ def parsear_menu_jose(texto_pdf: str, hoy: date) -> list[dict]:
                 "menu": platos_dia,
             })
 
-    for linea in lineas:
+    for linea in lineas_pdf:
         if linea.startswith("--- Página"):
             continue
-        # Detecta una línea de días de la semana, como "2 3 4 5 6" o "9 10 11 12 13"
         if re.fullmatch(r"(?:\d{1,2}\s+){2,6}\d{1,2}", linea):
             volcar_semana(dias_semana_actual, elementos_semana)
             dias_semana_actual = [int(x) for x in linea.split()]
@@ -162,19 +160,6 @@ def main() -> None:
 
     enlaces_adriana = buscar_menu_adriana(hoy)
     enlaces_jose = buscar_menu_jose(hoy)
-    if enlaces_jose:
-        texto_jose = extraer_texto_pdf(enlaces_jose[0])
-        menu_jose = parsear_menu_jose(texto_jose, hoy)
-
-    with open("menu.json", "w", encoding="utf-8") as f:
-        json.dump(menu_jose, f, ensure_ascii=False, indent=2)
-
-    hoy_iso = hoy.isoformat()
-    platos_hoy = [r["menu"] for r in menu_jose if r["fecha"] == hoy_iso]
-    if platos_hoy:
-        lineas.append("")
-        lineas.append(f"🍽️ Hoy ({hoy_iso}) — Jose:")
-        lineas.extend(f"  - {item}" for item in platos_hoy[0])
 
     lineas = [f"📅 Revisión menús — {mes_etiqueta}", ""]
 
@@ -190,6 +175,21 @@ def main() -> None:
         lineas.extend(f"• {u}" for u in enlaces_jose)
     else:
         lineas.append("• No se ha encontrado PDF MENU_10_GNR del mes en curso.")
+
+    menu_jose = []
+    if enlaces_jose:
+        texto_jose = extraer_texto_pdf(enlaces_jose[0])
+        menu_jose = parsear_menu_jose(texto_jose, hoy)
+
+    with open("menu.json", "w", encoding="utf-8") as f:
+        json.dump(menu_jose, f, ensure_ascii=False, indent=2)
+
+    hoy_iso = hoy.isoformat()
+    platos_hoy = [r["menu"] for r in menu_jose if r["fecha"] == hoy_iso]
+    if platos_hoy:
+        lineas.append("")
+        lineas.append(f"🍽️ Hoy ({hoy_iso}) — Jose:")
+        lineas.extend(f"  - {item}" for item in platos_hoy[0])
 
     mensaje = "\n".join(lineas)
     print(mensaje)
