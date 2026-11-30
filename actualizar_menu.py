@@ -61,6 +61,8 @@ PALABRAS_EXCLUIR_PLATO_ADRIANA = (
     "ausolan",
     "menuo",
     "festivo",
+    "estivo",
+    "no lectivo",
     "desayuno",
     "desayunos",
     "aula matinal",
@@ -231,13 +233,22 @@ def parsear_menu_jose_grid(url_pdf: str, anio: int, mes: int) -> list[dict]:
                 cols_detectadas.sort(key=lambda item: item[1])
                 col_x0s = [x for _, x in cols_detectadas]
             else:
-                ancho_col = page.width / 5
-                col_x0s = [ancho_col * i + 10 for i in range(5)]
+                ancho_col = page.width / 5.0
+                col_x0s = [ancho_col * i for i in range(5)]
 
+            # Límites por punto medio entre columnas para no recortar la primera palabra
             rangos_x = []
             for i, x0_actual in enumerate(col_x0s):
-                x_min = max(0.0, x0_actual - 10.0)
-                x_max = (col_x0s[i + 1] - 8.0) if i + 1 < len(col_x0s) else page.width
+                if i == 0:
+                    x_min = 0.0
+                else:
+                    x_min = (col_x0s[i - 1] + x0_actual) / 2.0 - 2.0
+
+                if i + 1 < len(col_x0s):
+                    x_max = (x0_actual + col_x0s[i + 1]) / 2.0 - 2.0
+                else:
+                    x_max = page.width
+
                 rangos_x.append((x_min, x_max))
 
             candidatos_dia = []
@@ -245,7 +256,7 @@ def parsear_menu_jose_grid(url_pdf: str, anio: int, mes: int) -> list[dict]:
                 txt = w["text"].strip()
                 if re.fullmatch(r"\d{1,2}", txt):
                     val = int(txt)
-                    if 1 <= val <= 31 and w["top"] > 60:
+                    if 1 <= val <= 31 and w["top"] > 50:
                         candidatos_dia.append({
                             "dia": val,
                             "x0": w["x0"],
@@ -279,7 +290,7 @@ def parsear_menu_jose_grid(url_pdf: str, anio: int, mes: int) -> list[dict]:
 
             for s_idx, (top_inicio, dias_grp) in enumerate(filas_semana):
                 top_fin = (
-                    filas_semana[s_idx + 1][0] - 5
+                    filas_semana[s_idx + 1][0] - 4
                     if s_idx + 1 < len(filas_semana)
                     else page.height
                 )
@@ -296,7 +307,7 @@ def parsear_menu_jose_grid(url_pdf: str, anio: int, mes: int) -> list[dict]:
                 platos_col = defaultdict(list)
                 for grupo in lineas_visuales:
                     y_mid = sum(w["top"] for w in grupo) / len(grupo)
-                    if not (top_inicio + 3 < y_mid < top_fin):
+                    if not (top_inicio + 1 < y_mid < top_fin):
                         continue
 
                     for c_idx, (x_min, x_max) in enumerate(rangos_x):
@@ -305,7 +316,7 @@ def parsear_menu_jose_grid(url_pdf: str, anio: int, mes: int) -> list[dict]:
                         palabras_celda = [
                             w["text"].strip()
                             for w in sorted(grupo, key=lambda x: x["x0"])
-                            if x_min <= w["x0"] < x_max
+                            if x_min <= (w["x0"] + (w["x1"] - w["x0"]) * 0.25) < x_max
                             and w["text"].strip().upper().replace("É", "E")
                             not in {"LUNES", "MARTES", "MIERCOLES", "JUEVES", "VIERNES"}
                         ]
@@ -420,7 +431,6 @@ def _extraer_registros_anclados_a_dias(
 
     anio_pdf, mes_pdf = _detectar_mes_anio_en_palabras(words, hoy)
 
-    # 1. Detectar números de día (1..31)
     dias_raw = []
     for w in words:
         limpio_num = re.sub(r"[^\d]", "", w["text"].strip())
@@ -437,7 +447,6 @@ def _extraer_registros_anclados_a_dias(
     if not dias_raw:
         return []
 
-    # 2. Agrupar días en filas de semana según su coordenada top
     dias_raw.sort(key=lambda d: (d["top"], d["x0"]))
     filas = []
     for d in dias_raw:
@@ -449,7 +458,6 @@ def _extraer_registros_anclados_a_dias(
                 filas[-1]["items"]
             )
 
-    # Estimar ancho de columna a partir de diferencias horizontales positivas entre días de la misma fila
     diffs_x = []
     for fila in filas:
         ord_x = sorted(fila["items"], key=lambda x: x["x0"])
@@ -460,7 +468,6 @@ def _extraer_registros_anclados_a_dias(
 
     ancho_col = float(median(diffs_x)) if diffs_x else (ancho * 0.17)
 
-    # Estimar alto de fila a partir de diferencias verticales entre filas
     diffs_y = [
         filas[i + 1]["top_med"] - filas[i]["top_med"]
         for i in range(len(filas) - 1)
@@ -494,7 +501,10 @@ def _extraer_registros_anclados_a_dias(
                 continue
 
             x_izq = max(0.0, d_info["x0"] - 14.0)
-            if d_idx + 1 < len(items_ord) and (items_ord[d_idx + 1]["x0"] - d_info["x0"]) > 50.0:
+            if (
+                d_idx + 1 < len(items_ord)
+                and (items_ord[d_idx + 1]["x0"] - d_info["x0"]) > 50.0
+            ):
                 x_der = items_ord[d_idx + 1]["x0"] - 6.0
             else:
                 x_der = min(ancho, d_info["x0"] + ancho_col - 6.0)
@@ -511,7 +521,6 @@ def _extraer_registros_anclados_a_dias(
             if not palabras_celda:
                 continue
 
-            # Agrupar palabras de la celda en líneas horizontales
             lineas = []
             for w in sorted(palabras_celda, key=lambda x: (x["top"], x["x0"])):
                 colocada = False
