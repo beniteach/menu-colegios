@@ -91,7 +91,7 @@ PALABRAS_EXCLUIR_ADRIANA = (
 )
 
 
-def _limpiar_linea_plato_adriana(linea: str) -> str:
+def _limpiar_linea_adriana(linea: str) -> str:
     limpia = re.sub(r"\s+", " ", linea).strip(" •-–—|·~®©\t")
     if not limpia or re.fullmatch(r"\d{1,2}", limpia):
         return ""
@@ -137,7 +137,7 @@ def _extraer_registros_de_palabras_adriana(
         if re.fullmatch(r"\d{1,2}", txt):
             val = int(txt)
             # Evitar números de porcentaje/código tipo 000 o años
-            if 1 <= val <= 31 and w["top"] > alto_pagina * 0.08:
+            if 1 <= val <= 31 and w["top"] > alto_pagina * 0.03:
                 candidatos_dia.append({
                     "dia": val,
                     "x0": float(w["x0"]),
@@ -662,6 +662,8 @@ def main() -> None:
     if enlaces_adriana:
         menu_adriana = parsear_menu_adriana_grid(enlaces_adriana[0], hoy)
         print(f"Días parseados Adriana: {len(menu_adriana)}")
+        if menu_adriana:
+            print("Muestra Adriana:", menu_adriana[0])
 
     existentes = cargar_menu_existente("menu.json")
     menus_finales = fusionar_menus(existentes, menu_jose, menu_adriana)
