@@ -43,6 +43,7 @@ LINEAS_IGNORAR_ADRIANA = (
     "menuo",
     "festivo",
 )
+
 PALABRAS_EXCLUIR_ADRIANA = (
     "convivencia",
     "normativa",
@@ -53,6 +54,8 @@ PALABRAS_EXCLUIR_ADRIANA = (
     "comedor_normas",
     "proyecto",
     "calendario_escolar",
+)
+
 
 def _limpiar_linea_plato_adriana(linea: str) -> str:
     limpia = re.sub(r"\s+", " ", linea).strip(" •-–—\t")
