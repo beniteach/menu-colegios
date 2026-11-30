@@ -88,6 +88,11 @@ PALABRAS_EXCLUIR_ADRIANA = (
     "desayunos",
     "aula matinal",
     "turno infantil",
+    "kcal",
+    "h.c.",
+    "lip.",
+    "panintegral",
+    "pan integral",
 )
 
 
@@ -97,6 +102,8 @@ def _limpiar_linea_adriana(linea: str) -> str:
         return ""
     baja = limpia.lower()
     if any(baja.startswith(p) or p in baja for p in PALABRAS_EXCLUIR_ADRIANA):
+        return ""
+    if len(limpia) < 3:
         return ""
     return limpia
 
@@ -130,14 +137,13 @@ def _extraer_registros_de_palabras_adriana(
 
     anio_pdf, mes_pdf = _detectar_mes_anio_en_palabras(words, hoy)
 
-    # 1. Localizar números de día (1..31) en la zona de cuadrícula
+    # 1. Localizar números de día (1..31)
     candidatos_dia = []
     for w in words:
-        txt = w["text"].strip().rstrip(".,:")
+        txt = re.sub(r"[^\d]", "", w["text"].strip())
         if re.fullmatch(r"\d{1,2}", txt):
             val = int(txt)
-            # Evitar números de porcentaje/código tipo 000 o años
-            if 1 <= val <= 31 and w["top"] > alto_pagina * 0.03:
+            if 1 <= val <= 31 and w["top"] > alto_pagina * 0.02:
                 candidatos_dia.append({
                     "dia": val,
                     "x0": float(w["x0"]),
@@ -147,11 +153,14 @@ def _extraer_registros_de_palabras_adriana(
     if not candidatos_dia:
         return []
 
-    # Agrupar números de día en filas horizontales (cada fila suele ser una semana o bloque)
+    rangos_columnas = _calcular_rangos_columnas(candidatos_dia, ancho_pagina)
+    centros_col = [(r[0] + r[1]) / 2.0 for r in rangos_columnas]
+
+    # 2. Agrupar números de día en filas de semana
     candidatos_dia.sort(key=lambda d: (d["top"], d["x0"]))
     filas_dias = []
     for item in candidatos_dia:
-        if not filas_dias or abs(item["top"] - filas_dias[-1][0]) > 25:
+        if not filas_dias or abs(item["top"] - filas_dias[-1][0]) > 28.0:
             filas_dias.append([item["top"], [item]])
         else:
             filas_dias[-1][1].append(item)
@@ -159,87 +168,70 @@ def _extraer_registros_de_palabras_adriana(
                 filas_dias[-1][1]
             )
 
-    # Quedarnos con las filas que tengan al menos 2 días distintos en orden creciente
     filas_validas = []
     for top_fila, items in filas_dias:
-        items_ord = sorted(items, key=lambda x: x["x0"])
-        unicos_x = []
-        for it in items_ord:
-            if not unicos_x or abs(it["x0"] - unicos_x[-1]["x0"]) > 25:
-                unicos_x.append(it)
-        if len(unicos_x) >= 2:
-            filas_validas.append((top_fila, unicos_x))
+        # Asignar cada día a su columna más cercana y evitar duplicados en la misma columna
+        por_col = {}
+        for it in sorted(items, key=lambda x: x["x0"]):
+            col_idx = min(range(len(centros_col)), key=lambda c: abs(centros_col[c] - it["x0"]))
+            if col_idx not in por_col:
+                por_col[col_idx] = it["dia"]
+        if len(por_col) >= 1:
+            filas_validas.append((top_fila, por_col))
 
     if not filas_validas:
         return []
 
-    # 2. Agrupar todas las palabras en líneas horizontales
+    # 3. Agrupar palabras en líneas visuales estrechas (evita mezclar líneas distintas)
     lineas_visuales = []
-    for w in sorted(words, key=lambda x: (round(x["top"] / 10), x["x0"])):
+    for w in sorted(words, key=lambda x: (x["top"], x["x0"])):
         placed = False
         for grupo in lineas_visuales:
-            if abs(grupo[0]["top"] - w["top"]) <= 10:
+            if abs(grupo[0]["top"] - w["top"]) <= 6.0:
                 grupo.append(w)
                 placed = True
                 break
         if not placed:
             lineas_visuales.append([w])
 
-    # 3. Para cada bloque de días, asignar las líneas situadas debajo de esos números de día
-    #    hasta la siguiente fila de días (o el final de la tabla)
+    # 4. Extraer platos por semana y columna usando los rangos fijos de columna
     registros = []
-    for idx_f, (top_dias, dias_col) in enumerate(filas_validas):
+    for idx_f, (top_dias, dia_por_col) in enumerate(filas_validas):
         top_limite = (
-            filas_validas[idx_f + 1][0] - 8
+            filas_validas[idx_f + 1][0] - 6.0
             if idx_f + 1 < len(filas_validas)
-            else alto_pagina * 0.92
+            else alto_pagina * 0.95
         )
 
-        # Construir rangos X por cada número de día detectado en esta fila
-        columnas_dia = []
-        for i, d_info in enumerate(dias_col):
-            x_center = d_info["x0"]
-            x_prev = dias_col[i - 1]["x0"] if i > 0 else 0.0
-            x_next = dias_col[i + 1]["x0"] if i + 1 < len(dias_col) else ancho_pagina
-
-            x_min = (x_prev + x_center) / 2.0 if i > 0 else max(0.0, x_center - 40.0)
-            x_max = (x_center + x_next) / 2.0 if i + 1 < len(dias_col) else min(ancho_pagina, x_center + 260.0)
-
-            columnas_dia.append({
-                "dia": d_info["dia"],
-                "x_min": x_min,
-                "x_max": x_max,
-            })
-
-        platos_por_dia = defaultdict(list)
+        platos_por_col = defaultdict(list)
         for grupo in lineas_visuales:
             y_mid = sum(w["top"] for w in grupo) / len(grupo)
-            if not (top_dias + 4 < y_mid < top_limite):
+            if not (top_dias + 3.0 < y_mid < top_limite):
                 continue
 
-            for col in columnas_dia:
+            for col_idx, (x_min, x_max) in enumerate(rangos_columnas):
+                if col_idx not in dia_por_col:
+                    continue
+
                 palabras_celda = [
                     w["text"].strip()
                     for w in sorted(grupo, key=lambda x: x["x0"])
-                    if col["x_min"] <= w["x0"] < col["x_max"]
+                    if x_min <= (w["x0"] + w.get("width", 0.0) * 0.25) < x_max
                 ]
                 if not palabras_celda:
                     continue
-                texto_celda = _limpiar_linea_adriana(" ".join(palabras_celda))
-                if not texto_celda:
+
+                linea_limpia = _limpiar_linea_adriana(" ".join(palabras_celda))
+                if not linea_limpia:
                     continue
 
-                lista_platos = platos_por_dia[col["dia"]]
-                if lista_platos and (
-                    texto_celda.startswith("(")
-                    or texto_celda[0].islower()
-                ):
-                    lista_platos[-1] = f"{lista_platos[-1]} {texto_celda}".strip()
+                lista = platos_por_col[col_idx]
+                if lista and linea_limpia.startswith("("):
+                    lista[-1] = f"{lista[-1]} {linea_limpia}".strip()
                 else:
-                    lista_platos.append(texto_celda)
+                    lista.append(linea_limpia)
 
-        for col in columnas_dia:
-            dia_num = col["dia"]
+        for col_idx, dia_num in dia_por_col.items():
             try:
                 fecha_iso = date(anio_pdf, mes_pdf, dia_num).isoformat()
             except ValueError:
@@ -248,7 +240,7 @@ def _extraer_registros_de_palabras_adriana(
             if fecha_iso in fechas_vistas:
                 continue
 
-            platos = platos_por_dia.get(dia_num, [])
+            platos = platos_por_col.get(col_idx, [])
             if not platos:
                 continue
 
@@ -509,10 +501,6 @@ def _limpiar_linea_plato_adriana(linea: str) -> str:
     return limpia
 
 def _palabras_desde_ocr(pil_image) -> list[dict]:
-    """
-    Convierte la salida de Tesseract image_to_data al mismo formato de palabras
-    con coordenadas (x0, top, text) que usa pdfplumber.
-    """
     df_data = pytesseract.image_to_data(
         pil_image,
         lang="spa",
@@ -525,15 +513,52 @@ def _palabras_desde_ocr(pil_image) -> list[dict]:
         txt = (df_data["text"][i] or "").strip()
         if not txt:
             continue
-        conf = int(float(df_data["conf"][i])) if str(df_data["conf"][i]).lstrip("-").isdigit() else 0
-        if conf < 20:
+        try:
+            conf = float(df_data["conf"][i])
+        except (ValueError, TypeError):
+            conf = 0.0
+        if conf < 0:
             continue
         palabras.append({
             "text": txt,
             "x0": float(df_data["left"][i]),
             "top": float(df_data["top"][i]),
+            "width": float(df_data["width"][i]),
+            "height": float(df_data["height"][i]),
         })
     return palabras
+
+def _calcular_rangos_columnas(dias_detectados: list[dict], ancho_pagina: float) -> list[tuple[float, float]]:
+    """
+    Agrupa los x0 de los números de día en hasta 5 columnas (L-V) y devuelve
+    los rangos (x_min, x_max) de cada columna.
+    """
+    if not dias_detectados:
+        ancho_col = ancho_pagina / 5.0
+        return [(i * ancho_col, (i + 1) * ancho_col) for i in range(5)]
+
+    ordenados_x = sorted(d["x0"] for d in dias_detectados)
+    clusters = []
+    for x in ordenados_x:
+        if not clusters or abs(x - clusters[-1]["centro"]) > 45.0:
+            clusters.append({"centro": x, "xs": [x]})
+        else:
+            clusters[-1]["xs"].append(x)
+            clusters[-1]["centro"] = sum(clusters[-1]["xs"]) / len(clusters[-1]["xs"])
+
+    centros = [c["centro"] for c in clusters[:5]]
+    if len(centros) < 5:
+        # Completa si falta alguna columna extrema
+        ancho_est = (centros[-1] - centros[0]) / max(1, len(centros) - 1) if len(centros) > 1 else ancho_pagina / 5.0
+        while len(centros) < 5:
+            centros.append(centros[-1] + ancho_est)
+
+    rangos = []
+    for i, cx in enumerate(centros):
+        x_min = 0.0 if i == 0 else (centros[i - 1] + cx) / 2.0
+        x_max = ancho_pagina if i == len(centros) - 1 else (cx + centros[i + 1]) / 2.0
+        rangos.append((x_min, x_max))
+    return rangos
 
 def parsear_menu_adriana_grid(url_pdf: str, hoy: date) -> list[dict]:
     try:
@@ -582,7 +607,7 @@ def parsear_menu_adriana_grid(url_pdf: str, hoy: date) -> list[dict]:
                 if nuevos:
                     registros.extend(nuevos)
                     # Normalmente el menú Basal completo ocupa una página principal
-                    break
+                    
     except Exception as exc:
         print(f"[AVISO Adriana] Error procesando PDF con OCR/cuadrícula: {exc}")
         return []
