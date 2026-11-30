@@ -454,6 +454,32 @@ def _limpiar_linea_plato_adriana(linea: str) -> str:
         return ""
     return limpia
 
+def _palabras_desde_ocr(pil_image) -> list[dict]:
+    """
+    Convierte la salida de Tesseract image_to_data al mismo formato de palabras
+    con coordenadas (x0, top, text) que usa pdfplumber.
+    """
+    df_data = pytesseract.image_to_data(
+        pil_image,
+        lang="spa",
+        config="--psm 6",
+        output_type=pytesseract.Output.DICT,
+    )
+    palabras = []
+    n = len(df_data["text"])
+    for i in range(n):
+        txt = (df_data["text"][i] or "").strip()
+        if not txt:
+            continue
+        conf = int(float(df_data["conf"][i])) if str(df_data["conf"][i]).lstrip("-").isdigit() else 0
+        if conf < 20:
+            continue
+        palabras.append({
+            "text": txt,
+            "x0": float(df_data["left"][i]),
+            "top": float(df_data["top"][i]),
+        })
+    return palabras
 
 def parsear_menu_adriana_grid(url_pdf: str, hoy: date) -> list[dict]:
     try:
