@@ -244,6 +244,88 @@ def parsear_menu_jose_grid(url_pdf: str, hoy: date) -> list[dict]:
     return registros
 
 
+def parsear_menu_adriana_pdf(url_pdf: str, hoy: date) -> list[dict]:
+    """
+    Intenta descargar el PDF de Adriana desde Drive y extraer el menú 'Basal' si tiene texto seleccionable.
+    Si Drive devuelve HTML o el PDF está en formato imagen sin texto extraíble, devuelve [] de forma segura.
+    """
+    try:
+        resp = requests.get(url_pdf, timeout=20, allow_redirects=True)
+        resp.raise_for_status()
+    except requests.RequestException as exc:
+        print(f"[AVISO] No se pudo descargar PDF de Adriana ({url_pdf}): {exc}")
+        return []
+
+    if not resp.content.startswith(b"%PDF"):
+        print(f"[AVISO] La respuesta de Adriana no es un PDF directo ({url_pdf}).")
+        return []
+
+    texto_total = []
+    try:
+        with pdfplumber.open(io.BytesIO(resp.content)) as pdf:
+            for page in pdf.pages:
+                txt = (page.extract_text() or "").strip()
+                if txt:
+                    texto_total.append(txt)
+    except Exception as exc:
+        print(f"[AVISO] Error leyendo PDF de Adriana con pdfplumber: {exc}")
+        return []
+
+    texto_unido = "\n".join(texto_total).strip()
+    if not texto_unido:
+        print("[INFO] El PDF de Adriana no contiene texto seleccionable (probablemente sea imagen).")
+        return []
+
+    # Si el PDF sí tuviera texto seleccionable y mencionara 'Basal', aquí podrás refinar el parseo
+    # de celdas según la maquetación exacta del mes. Por defecto devolvemos [] si no hay regla confirmada.
+    if "basal" not in texto_unido.lower():
+        print("[INFO] Texto extraído del PDF de Adriana, pero no se ha detectado la etiqueta 'Basal'.")
+        return []
+
+    return []
+
+
+def cargar_menu_existente(ruta: str = "menu.json") -> list[dict]:
+    if not os.path.exists(ruta):
+        return []
+    try:
+        with open(ruta, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, list) else []
+    except Exception as exc:
+        print(f"[AVISO] No se pudo leer {ruta} existente: {exc}")
+        return []
+
+
+def fusionar_menus(existentes: list[dict], nuevos_jose: list[dict], nuevos_adriana: list[dict]) -> list[dict]:
+    """
+    Conserva registros existentes de otros meses/colegios y reemplaza solo las claves (fecha, colegio)
+    que vengan actualizadas en esta ejecución.
+    """
+    mapa = {}
+    for item in existentes:
+        fecha = item.get("fecha")
+        colegio = item.get("colegio")
+        if fecha and colegio:
+            mapa[(fecha, colegio)] = item
+
+    for item in nuevos_jose:
+        mapa[(item["fecha"], "jose")] = {
+            "fecha": item["fecha"],
+            "colegio": "jose",
+            "menu": item.get("menu", []),
+        }
+
+    for item in nuevos_adriana:
+        mapa[(item["fecha"], "adriana")] = {
+            "fecha": item["fecha"],
+            "colegio": "adriana",
+            "menu": item.get("menu", []),
+        }
+
+    return sorted(mapa.values(), key=lambda r: (r.get("fecha", ""), r.get("colegio", "")))
+
+
 def main() -> None:
     hoy = date.today()
     mes_etiqueta = f"{MESES_ES[hoy.month].capitalize()} {hoy.year} ({hoy.strftime('%y_%m')})"
@@ -271,15 +353,29 @@ def main() -> None:
         menu_jose = parsear_menu_jose_grid(enlaces_jose[0], hoy)
         print(f"Días parseados Jose: {len(menu_jose)}")
 
+    menu_adriana = []
+    if enlaces_adriana:
+        menu_adriana = parsear_menu_adriana_pdf(enlaces_adriana[0], hoy)
+        print(f"Días parseados Adriana: {len(menu_adriana)}")
+
+    existentes = cargar_menu_existente("menu.json")
+    menus_finales = fusionar_menus(existentes, menu_jose, menu_adriana)
+
     with open("menu.json", "w", encoding="utf-8") as f:
-        json.dump(menu_jose, f, ensure_ascii=False, indent=2)
+        json.dump(menus_finales, f, ensure_ascii=False, indent=2)
 
     hoy_iso = hoy.isoformat()
-    platos_hoy = [r["menu"] for r in menu_jose if r["fecha"] == hoy_iso]
-    if platos_hoy:
+    platos_hoy_jose = [r["menu"] for r in menus_finales if r.get("fecha") == hoy_iso and r.get("colegio") == "jose"]
+    if platos_hoy_jose:
         lineas.append("")
         lineas.append(f"🍽️ Hoy ({hoy_iso}) — Jose:")
-        lineas.extend(f"  - {item}" for item in platos_hoy[0])
+        lineas.extend(f"  - {item}" for item in platos_hoy_jose[0])
+
+    platos_hoy_adriana = [r["menu"] for r in menus_finales if r.get("fecha") == hoy_iso and r.get("colegio") == "adriana"]
+    if platos_hoy_adriana:
+        lineas.append("")
+        lineas.append(f"🍽️ Hoy ({hoy_iso}) — Adriana (Basal):")
+        lineas.extend(f"  - {item}" for item in platos_hoy_adriana[0])
 
     mensaje = "\n".join(lineas)
     print(mensaje)
