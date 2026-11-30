@@ -4,10 +4,10 @@ import io
 import json
 import os
 import re
+from statistics import median
 from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
-import numpy as np
 import pdfplumber
 import pypdfium2 as pdfium
 import pytesseract
@@ -150,39 +150,59 @@ def buscar_menu_adriana(hoy: date) -> list[str]:
     return list(dict.fromkeys(resultado))
 
 
-def buscar_menu_jose(hoy: date) -> list[str]:
-    sufijo = hoy.strftime("%y_%m")
+def _mes_siguiente(d: date) -> tuple[int, int]:
+    if d.month == 12:
+        return d.year + 1, 1
+    return d.year, d.month + 1
+
+
+def buscar_menu_jose(hoy: date) -> list[tuple[int, int, str]]:
+    objetivos = [(hoy.year, hoy.month), _mes_siguiente(hoy)]
     encontrados = []
+    vistas_url = set()
 
     try:
         resp = requests.get(URL_JOSE_WEB, timeout=15)
         resp.raise_for_status()
         soup = BeautifulSoup(resp.text, "html.parser")
-        for a in soup.find_all("a", href=True):
-            href_abs = urljoin(URL_JOSE_WEB, a["href"]).split("#")[0]
+        enlaces_pdf = [
+            urljoin(URL_JOSE_WEB, a["href"]).split("#")[0]
+            for a in soup.find_all("a", href=True)
+        ]
+    except requests.RequestException:
+        enlaces_pdf = []
+
+    for anio_obj, mes_obj in objetivos:
+        sufijo = f"{anio_obj % 100:02d}_{mes_obj:02d}"
+        url_mes = None
+
+        for href_abs in enlaces_pdf:
             if re.search(
                 rf"MENU_10_GNR.*_{re.escape(sufijo)}\.pdf(\?.*)?$",
                 href_abs,
                 re.IGNORECASE,
             ):
-                encontrados.append(href_abs)
-    except requests.RequestException:
-        pass
+                url_mes = href_abs
+                break
 
-    if not encontrados:
-        yy, mm = sufijo.split("_")
-        url_directa = PLANTILLA_JOSE_PDF.format(yy=yy, mm=mm)
-        try:
-            r = requests.head(url_directa, timeout=10, allow_redirects=True)
-            if r.status_code == 200:
-                encontrados.append(url_directa)
-        except requests.RequestException:
-            pass
+        if not url_mes:
+            yy, mm = sufijo.split("_")
+            url_directa = PLANTILLA_JOSE_PDF.format(yy=yy, mm=mm)
+            try:
+                r = requests.get(url_directa, timeout=12, allow_redirects=True)
+                if r.status_code == 200 and r.content.startswith(b"%PDF"):
+                    url_mes = url_directa
+            except requests.RequestException:
+                pass
 
-    return list(dict.fromkeys(encontrados))
+        if url_mes and url_mes not in vistas_url:
+            vistas_url.add(url_mes)
+            encontrados.append((anio_obj, mes_obj, url_mes))
+
+    return encontrados
 
 
-def parsear_menu_jose_grid(url_pdf: str, hoy: date) -> list[dict]:
+def parsear_menu_jose_grid(url_pdf: str, anio: int, mes: int) -> list[dict]:
     resp = requests.get(url_pdf, timeout=20)
     resp.raise_for_status()
 
@@ -304,7 +324,7 @@ def parsear_menu_jose_grid(url_pdf: str, hoy: date) -> list[dict]:
 
                 for c_idx, dia_num in dia_por_col.items():
                     try:
-                        fecha_iso = date(hoy.year, hoy.month, dia_num).isoformat()
+                        fecha_iso = date(anio, mes, dia_num).isoformat()
                     except ValueError:
                         continue
                     if fecha_iso in fechas_vistas:
@@ -342,8 +362,36 @@ def _limpiar_linea_adriana(linea: str) -> str:
     return limpia
 
 
-def _detectar_mes_anio_en_texto(texto: str, hoy: date) -> tuple[int, int]:
-    texto_bajo = texto.lower()
+def _palabras_ocr_con_caja(pil_img) -> list[dict]:
+    data = pytesseract.image_to_data(
+        pil_img,
+        lang="spa",
+        config="--psm 6",
+        output_type=pytesseract.Output.DICT,
+    )
+    palabras = []
+    for i in range(len(data["text"])):
+        txt = (data["text"][i] or "").strip()
+        if not txt:
+            continue
+        try:
+            conf = float(data["conf"][i])
+        except (ValueError, TypeError):
+            conf = 0.0
+        if conf < -1:
+            continue
+        palabras.append({
+            "text": txt,
+            "x0": float(data["left"][i]),
+            "top": float(data["top"][i]),
+            "width": float(data["width"][i]),
+            "height": float(data["height"][i]),
+        })
+    return palabras
+
+
+def _detectar_mes_anio_en_palabras(words: list[dict], hoy: date) -> tuple[int, int]:
+    texto_bajo = " ".join(w["text"].lower() for w in words)
     mes_detectado = hoy.month
     for nombre_mes, num_mes in MESES_INV.items():
         if nombre_mes in texto_bajo:
@@ -360,130 +408,83 @@ def _detectar_mes_anio_en_texto(texto: str, hoy: date) -> tuple[int, int]:
     return anio_detectado, mes_detectado
 
 
-def _agrupar_indices_linea(indices: np.ndarray, min_gap: int = 8) -> list[int]:
-    if len(indices) == 0:
-        return []
-    grupos = []
-    actual = [int(indices[0])]
-    for idx in indices[1:]:
-        idx_int = int(idx)
-        if idx_int - actual[-1] <= min_gap:
-            actual.append(idx_int)
-        else:
-            grupos.append(int(round(sum(actual) / len(actual))))
-            actual = [idx_int]
-    grupos.append(int(round(sum(actual) / len(actual))))
-    return grupos
-
-
-def _detectar_lineas_cuadricula(gray: np.ndarray) -> tuple[list[int], list[int]]:
-    """
-    Detecta líneas horizontales y verticales de la cuadrícula en una imagen en escala de grises.
-    """
-    alto, ancho = gray.shape
-    oscuras = gray < 185
-
-    # Filas donde al menos el 45% del ancho de la imagen es línea oscura
-    frac_hor = oscuras.mean(axis=1)
-    ys_raw = np.where(frac_hor >= 0.45)[0]
-    lineas_y = _agrupar_indices_linea(ys_raw, min_gap=8)
-
-    # Columnas donde al menos el 35% del alto de la imagen es línea oscura
-    frac_ver = oscuras.mean(axis=0)
-    xs_raw = np.where(frac_ver >= 0.35)[0]
-    lineas_x = _agrupar_indices_linea(xs_raw, min_gap=8)
-
-    # Filtrar líneas muy pegadas al borde externo si sobran
-    lineas_y = [y for y in lineas_y if 10 < y < alto - 10]
-    lineas_x = [x for x in lineas_x if 10 < x < ancho - 10]
-    return lineas_x, lineas_y
-
-
-def _extraer_dia_y_platos_de_celda(texto_celda: str) -> tuple[int | None, list[str]]:
-    """
-    Extrae el número de día (1..31) de una celda OCR y devuelve (dia, lista_platos).
-    """
-    lineas_brutas = [ln.strip() for ln in texto_celda.splitlines() if ln.strip()]
-    if not lineas_brutas:
-        return None, []
-
-    dia_detectado = None
-    platos = []
-
-    # Buscar número de día al inicio o en las primeras líneas de la celda
-    for idx, ln in enumerate(lineas_brutas):
-        m_inicio = re.match(r"^(\d{1,2})\b(.*)$", ln)
-        if m_inicio and dia_detectado is None:
-            val = int(m_inicio.group(1))
-            if 1 <= val <= 31:
-                dia_detectado = val
-                resto = m_inicio.group(2).strip()
-                if resto:
-                    limpia = _limpiar_linea_adriana(resto)
-                    if limpia:
-                        platos.append(limpia)
-                continue
-
-        limpia = _limpiar_linea_adriana(ln)
-        if not limpia:
-            continue
-
-        if platos and (limpia.startswith("(") or limpia[0].islower()):
-            platos[-1] = f"{platos[-1]} {limpia}".strip()
-        else:
-            platos.append(limpia)
-
-    return dia_detectado, platos
-
-
-def _extraer_registros_desde_imagen_adriana(
-    pil_img,
+def _extraer_registros_anclados_a_dias(
+    words: list[dict],
+    ancho: float,
+    alto: float,
     hoy: date,
     fechas_vistas: set[str],
 ) -> list[dict]:
-    texto_global = pytesseract.image_to_string(pil_img, lang="spa", config="--psm 6")
-    anio_pdf, mes_pdf = _detectar_mes_anio_en_texto(texto_global, hoy)
+    if not words:
+        return []
 
-    gray = np.array(pil_img.convert("L"))
-    alto, ancho = gray.shape
-    lineas_x, lineas_y = _detectar_lineas_cuadricula(gray)
+    anio_pdf, mes_pdf = _detectar_mes_anio_en_palabras(words, hoy)
 
-    # Si no se detectan suficientes líneas de cuadrícula, recurrimos a una división en 5 columnas
-    if len(lineas_x) < 3 or len(lineas_y) < 3:
-        margen_x = int(ancho * 0.08)
-        ancho_util = ancho - 2 * margen_x
-        lineas_x = [int(margen_x + i * (ancho_util / 5.0)) for i in range(6)]
-        lineas_y = [int(alto * 0.15 + i * ((alto * 0.80) / 5.0)) for i in range(6)]
+    # 1. Detectar números de día (1..31)
+    dias_raw = []
+    for w in words:
+        limpio_num = re.sub(r"[^\d]", "", w["text"].strip())
+        if re.fullmatch(r"\d{1,2}", limpio_num):
+            val = int(limpio_num)
+            if 1 <= val <= 31 and w["top"] > alto * 0.03:
+                dias_raw.append({
+                    "dia": val,
+                    "x0": w["x0"],
+                    "top": w["top"],
+                    "height": w["height"],
+                })
+
+    if not dias_raw:
+        return []
+
+    # 2. Agrupar días en filas de semana según su coordenada top
+    dias_raw.sort(key=lambda d: (d["top"], d["x0"]))
+    filas = []
+    for d in dias_raw:
+        if not filas or abs(d["top"] - filas[-1]["top_med"]) > max(24.0, alto * 0.03):
+            filas.append({"top_med": d["top"], "items": [d]})
+        else:
+            filas[-1]["items"].append(d)
+            filas[-1]["top_med"] = sum(x["top"] for x in filas[-1]["items"]) / len(
+                filas[-1]["items"]
+            )
+
+    # Estimar ancho de columna a partir de diferencias horizontales positivas entre días de la misma fila
+    diffs_x = []
+    for fila in filas:
+        ord_x = sorted(fila["items"], key=lambda x: x["x0"])
+        for a, b in zip(ord_x, ord_x[1:]):
+            dx = b["x0"] - a["x0"]
+            if dx > 50.0:
+                diffs_x.append(dx)
+
+    ancho_col = float(median(diffs_x)) if diffs_x else (ancho * 0.17)
+
+    # Estimar alto de fila a partir de diferencias verticales entre filas
+    diffs_y = [
+        filas[i + 1]["top_med"] - filas[i]["top_med"]
+        for i in range(len(filas) - 1)
+        if (filas[i + 1]["top_med"] - filas[i]["top_med"]) > 40.0
+    ]
+    alto_fila_defecto = float(median(diffs_y)) if diffs_y else (alto * 0.16)
+
+    print(
+        f"[Adriana] filas_semana={len(filas)}, ancho_col={ancho_col:.1f}, "
+        f"alto_fila={alto_fila_defecto:.1f}, mes_pdf={anio_pdf}-{mes_pdf:02d}"
+    )
 
     registros = []
-    margen_celda = 4
+    for f_idx, fila in enumerate(filas):
+        y_top_fila = fila["top_med"]
+        y_bot_fila = (
+            filas[f_idx + 1]["top_med"] - 4.0
+            if f_idx + 1 < len(filas)
+            else min(alto * 0.96, y_top_fila + alto_fila_defecto)
+        )
 
-    for r in range(len(lineas_y) - 1):
-        y1, y2 = lineas_y[r], lineas_y[r + 1]
-        if (y2 - y1) < 35:
-            continue
-
-        for c in range(len(lineas_x) - 1):
-            x1, x2 = lineas_x[c], lineas_x[c + 1]
-            if (x2 - x1) < 40:
-                continue
-
-            crop_x1 = max(0, x1 + margen_celda)
-            crop_y1 = max(0, y1 + margen_celda)
-            crop_x2 = min(ancho, x2 - margen_celda)
-            crop_y2 = min(alto, y2 - margen_celda)
-            if crop_x2 <= crop_x1 or crop_y2 <= crop_y1:
-                continue
-
-            celda_img = pil_img.crop((crop_x1, crop_y1, crop_x2, crop_y2))
-            texto_celda = pytesseract.image_to_string(
-                celda_img, lang="spa", config="--psm 6"
-            )
-            dia_num, platos = _extraer_dia_y_platos_de_celda(texto_celda)
-
-            if dia_num is None or not platos:
-                continue
-
+        items_ord = sorted(fila["items"], key=lambda x: x["x0"])
+        for d_idx, d_info in enumerate(items_ord):
+            dia_num = d_info["dia"]
             try:
                 fecha_iso = date(anio_pdf, mes_pdf, dia_num).isoformat()
             except ValueError:
@@ -492,12 +493,56 @@ def _extraer_registros_desde_imagen_adriana(
             if fecha_iso in fechas_vistas:
                 continue
 
-            fechas_vistas.add(fecha_iso)
-            registros.append({
-                "fecha": fecha_iso,
-                "colegio": "adriana",
-                "menu": platos,
-            })
+            x_izq = max(0.0, d_info["x0"] - 14.0)
+            if d_idx + 1 < len(items_ord) and (items_ord[d_idx + 1]["x0"] - d_info["x0"]) > 50.0:
+                x_der = items_ord[d_idx + 1]["x0"] - 6.0
+            else:
+                x_der = min(ancho, d_info["x0"] + ancho_col - 6.0)
+
+            y_inicio_texto = d_info["top"] + d_info["height"] * 0.5
+
+            palabras_celda = [
+                w
+                for w in words
+                if y_inicio_texto <= w["top"] < y_bot_fila
+                and x_izq <= (w["x0"] + w["width"] * 0.25) < x_der
+            ]
+
+            if not palabras_celda:
+                continue
+
+            # Agrupar palabras de la celda en líneas horizontales
+            lineas = []
+            for w in sorted(palabras_celda, key=lambda x: (x["top"], x["x0"])):
+                colocada = False
+                for g in lineas:
+                    if abs(g[0]["top"] - w["top"]) <= 8.0:
+                        g.append(w)
+                        colocada = True
+                        break
+                if not colocada:
+                    lineas.append([w])
+
+            platos = []
+            for g in lineas:
+                txt_ln = " ".join(
+                    w["text"].strip() for w in sorted(g, key=lambda x: x["x0"])
+                )
+                limpia = _limpiar_linea_adriana(txt_ln)
+                if not limpia:
+                    continue
+                if platos and (limpia.startswith("(") or limpia[0].islower()):
+                    platos[-1] = f"{platos[-1]} {limpia}".strip()
+                else:
+                    platos.append(limpia)
+
+            if platos:
+                fechas_vistas.add(fecha_iso)
+                registros.append({
+                    "fecha": fecha_iso,
+                    "colegio": "adriana",
+                    "menu": platos,
+                })
 
     return registros
 
@@ -527,16 +572,19 @@ def parsear_menu_adriana_grid(url_pdf: str, hoy: date) -> list[dict]:
 
                 if not texto_p:
                     page_ium = pdf_ium[idx]
-                    bitmap = page_ium.render(scale=3.0)
+                    bitmap = page_ium.render(scale=3.5)
                     pil_img = bitmap.to_pil()
-                    nuevos = _extraer_registros_desde_imagen_adriana(
-                        pil_img, hoy, fechas_vistas
+                    ancho = float(pil_img.width)
+                    alto = float(pil_img.height)
+                    words = _palabras_ocr_con_caja(pil_img)
+                    nuevos = _extraer_registros_anclados_a_dias(
+                        words, ancho, alto, hoy, fechas_vistas
                     )
                     if nuevos:
                         registros.extend(nuevos)
                         break
     except Exception as exc:
-        print(f"[AVISO Adriana] Error procesando PDF con celdas OCR: {exc}")
+        print(f"[AVISO Adriana] Error procesando PDF: {exc}")
         return []
 
     return registros
@@ -590,7 +638,7 @@ def main() -> None:
     )
 
     enlaces_adriana = buscar_menu_adriana(hoy)
-    enlaces_jose = buscar_menu_jose(hoy)
+    fuentes_jose = buscar_menu_jose(hoy)
 
     lineas = [f"📅 Revisión menús — {mes_etiqueta}", ""]
 
@@ -602,15 +650,15 @@ def main() -> None:
 
     lineas.append("")
     lineas.append("🏫 Jose (MENU_10_GNR):")
-    if enlaces_jose:
-        lineas.extend(f"• {u}" for u in enlaces_jose)
+    if fuentes_jose:
+        lineas.extend(f"• {u}" for _, _, u in fuentes_jose)
     else:
         lineas.append("• No se ha encontrado PDF MENU_10_GNR del mes en curso.")
 
     menu_jose = []
-    if enlaces_jose:
-        menu_jose = parsear_menu_jose_grid(enlaces_jose[0], hoy)
-        print(f"Días parseados Jose: {len(menu_jose)}")
+    for anio_j, mes_j, url_j in fuentes_jose:
+        menu_jose.extend(parsear_menu_jose_grid(url_j, anio_j, mes_j))
+    print(f"Días parseados Jose: {len(menu_jose)}")
 
     menu_adriana = []
     if enlaces_adriana:
