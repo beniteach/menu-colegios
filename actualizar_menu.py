@@ -106,7 +106,7 @@ def buscar_menu_jose(hoy: date) -> list[str]:
 
 
 def parsear_menu_jose_grid(url_pdf: str, hoy: date) -> list[dict]:
-   resp = requests.get(url_pdf, timeout=20)
+    resp = requests.get(url_pdf, timeout=20)
     resp.raise_for_status()
 
     registros = []
