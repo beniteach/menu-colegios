@@ -30,6 +30,28 @@ MESES_ES = {
 
 DIAS_SEMANA = ["LUNES", "MARTES", "MIÉRCOLES", "JUEVES", "VIERNES"]
 
+LINEAS_IGNORAR_ADRIANA = (
+    "basal",
+    "no gluten",
+    "sin gluten",
+    "vegetariano",
+    "alergeno",
+    "alérgeno",
+    "kris",
+    "kcal",
+    "ausolan",
+    "menuo",
+    "festivo",
+)
+
+def _limpiar_linea_plato_adriana(linea: str) -> str:
+    limpia = re.sub(r"\s+", " ", linea).strip(" •-–—\t")
+    if not limpia or re.fullmatch(r"\d{1,2}", limpia):
+        return ""
+    baja = limpia.lower()
+    if any(baja.startswith(pref) or pref in baja for pref in LINEAS_IGNORAR_ADRIANA):
+        return ""
+    return limpia
 
 def enviar_telegram(texto: str) -> None:
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
@@ -244,45 +266,168 @@ def parsear_menu_jose_grid(url_pdf: str, hoy: date) -> list[dict]:
     return registros
 
 
-def parsear_menu_adriana_pdf(url_pdf: str, hoy: date) -> list[dict]:
+def _limpiar_linea_plato_adriana(linea: str) -> str:
+    limpia = re.sub(r"\s+", " ", linea).strip(" •-–—\t")
+    if not limpia or re.fullmatch(r"\d{1,2}", limpia):
+        return ""
+    baja = limpia.lower()
+    if any(baja.startswith(pref) or pref in baja for pref in LINEAS_IGNORAR_ADRIANA):
+        return ""
+    return limpia
+
+
+def parsear_menu_adriana_grid(url_pdf: str, hoy: date) -> list[dict]:
     """
-    Intenta descargar el PDF de Adriana desde Drive y extraer el menú 'Basal' si tiene texto seleccionable.
-    Si Drive devuelve HTML o el PDF está en formato imagen sin texto extraíble, devuelve [] de forma segura.
+    Descarga el PDF de Adriana desde Google Drive e intenta extraer la tabla mensual
+    en cuadrícula (Lunes..Viernes) con el mismo formato que el menú de Jose.
     """
     try:
-        resp = requests.get(url_pdf, timeout=20, allow_redirects=True)
+        resp = requests.get(url_pdf, timeout=25, allow_redirects=True)
         resp.raise_for_status()
     except requests.RequestException as exc:
-        print(f"[AVISO] No se pudo descargar PDF de Adriana ({url_pdf}): {exc}")
+        print(f"[AVISO] Error descargando PDF de Adriana: {exc}")
         return []
 
     if not resp.content.startswith(b"%PDF"):
-        print(f"[AVISO] La respuesta de Adriana no es un PDF directo ({url_pdf}).")
+        print("[AVISO] Google Drive no devolvió un archivo %PDF directo para Adriana.")
         return []
 
-    texto_total = []
+    registros = []
+    fechas_vistas = set()
+
     try:
         with pdfplumber.open(io.BytesIO(resp.content)) as pdf:
             for page in pdf.pages:
-                txt = (page.extract_text() or "").strip()
-                if txt:
-                    texto_total.append(txt)
+                words = page.extract_words(keep_blank_chars=False)
+                if not words:
+                    continue
+
+                cabeceras_x0 = {}
+                for w in words:
+                    txt_up = (
+                        w["text"]
+                        .strip()
+                        .upper()
+                        .replace("É", "E")
+                        .replace("Á", "A")
+                    )
+                    if txt_up in {"LUNES", "MARTES", "MIERCOLES", "JUEVES", "VIERNES"}:
+                        if txt_up not in cabeceras_x0 or w["x0"] < cabeceras_x0[txt_up]:
+                            cabeceras_x0[txt_up] = w["x0"]
+
+                orden_dias = ["LUNES", "MARTES", "MIERCOLES", "JUEVES", "VIERNES"]
+                cols_detectadas = [(d, cabeceras_x0[d]) for d in orden_dias if d in cabeceras_x0]
+                if len(cols_detectadas) < 2:
+                    continue
+
+                cols_detectadas.sort(key=lambda item: item[1])
+                col_x0s = [x for _, x in cols_detectadas]
+
+                rangos_x = []
+                for i, x0_actual in enumerate(col_x0s):
+                    x_min = max(0.0, x0_actual - 12.0)
+                    x_max = (col_x0s[i + 1] - 8.0) if i + 1 < len(col_x0s) else page.width
+                    rangos_x.append((x_min, x_max))
+
+                candidatos_dia = []
+                for w in words:
+                    txt = w["text"].strip()
+                    if re.fullmatch(r"\d{1,2}", txt):
+                        val = int(txt)
+                        if 1 <= val <= 31 and w["top"] > 50:
+                            candidatos_dia.append({"dia": val, "x0": w["x0"], "top": w["top"]})
+
+                if not candidatos_dia:
+                    continue
+
+                candidatos_dia.sort(key=lambda d: (d["top"], d["x0"]))
+                filas_semana = []
+                for item in candidatos_dia:
+                    if not filas_semana or abs(item["top"] - filas_semana[-1][0]) > 15:
+                        filas_semana.append([item["top"], [item]])
+                    else:
+                        filas_semana[-1][1].append(item)
+                        filas_semana[-1][0] = sum(x["top"] for x in filas_semana[-1][1]) / len(
+                            filas_semana[-1][1]
+                        )
+
+                lineas_visuales = []
+                for w in sorted(words, key=lambda x: (round(x["top"] / 5), x["x0"])):
+                    placed = False
+                    for grupo in lineas_visuales:
+                        if abs(grupo[0]["top"] - w["top"]) <= 5:
+                            grupo.append(w)
+                            placed = True
+                            break
+                    if not placed:
+                        lineas_visuales.append([w])
+
+                for s_idx, (top_inicio, dias_grp) in enumerate(filas_semana):
+                    top_fin = (
+                        filas_semana[s_idx + 1][0] - 5
+                        if s_idx + 1 < len(filas_semana)
+                        else page.height
+                    )
+
+                    dia_por_col = {}
+                    for d in dias_grp:
+                        mejor_col = min(
+                            range(len(col_x0s)),
+                            key=lambda c: abs(col_x0s[c] - d["x0"]),
+                        )
+                        if mejor_col not in dia_por_col:
+                            dia_por_col[mejor_col] = d["dia"]
+
+                    platos_col = defaultdict(list)
+                    for grupo in lineas_visuales:
+                        y_mid = sum(w["top"] for w in grupo) / len(grupo)
+                        if not (top_inicio + 3 < y_mid < top_fin):
+                            continue
+
+                        for c_idx, (x_min, x_max) in enumerate(rangos_x):
+                            if c_idx not in dia_por_col:
+                                continue
+                            palabras_celda = [
+                                w["text"].strip()
+                                for w in sorted(grupo, key=lambda x: x["x0"])
+                                if x_min <= w["x0"] < x_max
+                                and w["text"].strip().upper().replace("É", "E")
+                                not in {"LUNES", "MARTES", "MIERCOLES", "JUEVES", "VIERNES"}
+                            ]
+                            linea_limpia = _limpiar_linea_plato_adriana(" ".join(palabras_celda))
+                            if not linea_limpia:
+                                continue
+
+                            actual = platos_col[c_idx]
+                            if actual and (
+                                linea_limpia.startswith("(")
+                                or (linea_limpia[0].islower() and not actual[-1].endswith(")"))
+                            ):
+                                actual[-1] = f"{actual[-1]} {linea_limpia}".strip()
+                            else:
+                                actual.append(linea_limpia)
+
+                    for c_idx, dia_num in dia_por_col.items():
+                        try:
+                            fecha_iso = date(hoy.year, hoy.month, dia_num).isoformat()
+                        except ValueError:
+                            continue
+                        if fecha_iso in fechas_vistas:
+                            continue
+                        platos = platos_col.get(c_idx, [])
+                        if not platos:
+                            continue
+                        fechas_vistas.add(fecha_iso)
+                        registros.append({
+                            "fecha": fecha_iso,
+                            "colegio": "adriana",
+                            "menu": platos,
+                        })
     except Exception as exc:
-        print(f"[AVISO] Error leyendo PDF de Adriana con pdfplumber: {exc}")
+        print(f"[AVISO] Error parseando cuadrícula de Adriana: {exc}")
         return []
 
-    texto_unido = "\n".join(texto_total).strip()
-    if not texto_unido:
-        print("[INFO] El PDF de Adriana no contiene texto seleccionable (probablemente sea imagen).")
-        return []
-
-    # Si el PDF sí tuviera texto seleccionable y mencionara 'Basal', aquí podrás refinar el parseo
-    # de celdas según la maquetación exacta del mes. Por defecto devolvemos [] si no hay regla confirmada.
-    if "basal" not in texto_unido.lower():
-        print("[INFO] Texto extraído del PDF de Adriana, pero no se ha detectado la etiqueta 'Basal'.")
-        return []
-
-    return []
+    return registros
 
 
 def cargar_menu_existente(ruta: str = "menu.json") -> list[dict]:
