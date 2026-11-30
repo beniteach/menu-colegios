@@ -520,7 +520,7 @@ def main() -> None:
 
     menu_adriana = []
     if enlaces_adriana:
-        menu_adriana = parsear_menu_adriana_pdf(enlaces_adriana[0], hoy)
+        menu_adriana = parsear_menu_adriana_grid(enlaces_adriana[0], hoy)
         print(f"Días parseados Adriana: {len(menu_adriana)}")
 
     existentes = cargar_menu_existente("menu.json")
