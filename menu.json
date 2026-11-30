@@ -267,37 +267,102 @@
     "fecha": "2026-12-01",
     "colegio": "adriana",
     "menu": [
-      "Cintade",
-      "Ensalada",
-      "Frutade"
+      "Arroz marinera",
+      "Cinta de lomo adobadaal horno",
+      "Ensalada lechuga, aceitunas pimiento verde",
+      "Fruta de temporada"
+    ]
+  },
+  {
+    "fecha": "2026-12-01",
+    "colegio": "jose",
+    "menu": [
+      "Macarrones integrales a la napolitana (Cocido, salsa rehogada)",
+      "Merluza en salsa verde (Horneado)",
+      "Ensalada de lechuga y zanahoria rallada (En crudo)",
+      "Pan y agua",
+      "Yogur natural/fruta",
+      "KCAL Prot.(g) Hidr.(g) Lípid.(g) AGS.(g)",
+      "742,16 40,78 97,50 20,59 5,59"
     ]
   },
   {
     "fecha": "2026-12-02",
     "colegio": "adriana",
     "menu": [
-      "Arroz marinera Guisantes lomo cocido adobadaal horno",
-      "Contramuslo de lechuga, aceitunas y pimiento verde Patatasala temporada Pera"
+      "Guisantescon jamón huevo cocido",
+      "Contramuslo de pollo al ajillo o",
+      "Patatasala griega",
+      "Pera",
+      "Panblanco",
+      "Paellade verdura (zanahoria guisante judía verde)"
+    ]
+  },
+  {
+    "fecha": "2026-12-02",
+    "colegio": "jose",
+    "menu": [
+      "Crema de calabacín ecológico (Cocido) Sopa",
+      "Contramuslo de pollo a la crema (Horneado) Cocido",
+      "Ensalada mixta de tomate, lechuga y aceitunas Pan negras (En crudo) Plátano",
+      "Pan integral y agua",
+      "Pera",
+      "KCAL Prot.(g) Hidr.(g) Lípid.(g) AGS.(g)",
+      "619,39 38,17 26,52 40,92 10,54"
     ]
   },
   {
     "fecha": "2026-12-03",
     "colegio": "adriana",
     "menu": [
-      "conjamón y huevo Alubias pintas estofadas",
-      "Tortilla de patata casera polloal ajillo",
-      "Ensalada de lechuga, aceitunas griega maíz",
+      "Alubias pintas estofadas",
+      "Tortilla de patata casera",
+      "Ensalada de lechuga, aceitunas maíz",
       "Yogur natural",
-      "Panblanco kmo kmo"
+      "Panblanco",
+      "Puré de verdura",
+      "Bacaladitosalaandaluza"
+    ]
+  },
+  {
+    "fecha": "2026-12-03",
+    "colegio": "jose",
+    "menu": [
+      "de cocido completo (Cocido) Patatas guisadas completo Tortilla francesa y agua Ensalada",
+      "Pan integral",
+      "Mandarina",
+      "KCAL Prot.(g) Hidr.(g) Lípid.(g) AGS.(g) KCAL",
+      "785,46 55,33 100,09 21,57 7,42 688,27"
     ]
   },
   {
     "fecha": "2026-12-04",
     "colegio": "adriana",
     "menu": [
-      "Espaguetis integrales con tomate",
-      "Salmón salsa de soja y Ensalada arcoiris (Lechuga, maíz tomate y zanahoria)",
-      "Plátano"
+      "Espaguetis integrales contomate",
+      "Salmón en salsa de soja",
+      "Ensalada arcoiris (Lechuga, maiz tomate zanahoria)",
+      "Plátano",
+      "Sopadecocido",
+      "Cocido completo"
+    ]
+  },
+  {
+    "fecha": "2026-12-04",
+    "colegio": "jose",
+    "menu": [
+      "guisadas con rape francesa (Horneado)",
+      "de tomate (En crudo)",
+      "y agua",
+      "Prot.(g) Hidr.(g) Lípid.(g) AGS.(g)",
+      "25,08 43,17 32,99 5,68"
+    ]
+  },
+  {
+    "fecha": "2026-12-06",
+    "colegio": "adriana",
+    "menu": [
+      "INFANTIL"
     ]
   },
   {
@@ -308,6 +373,11 @@
     ]
   },
   {
+    "fecha": "2026-12-07",
+    "colegio": "jose",
+    "menu": []
+  },
+  {
     "fecha": "2026-12-08",
     "colegio": "adriana",
     "menu": [
@@ -315,10 +385,29 @@
     ]
   },
   {
+    "fecha": "2026-12-08",
+    "colegio": "jose",
+    "menu": []
+  },
+  {
     "fecha": "2026-12-09",
     "colegio": "adriana",
     "menu": [
-      "Paellade verdura guisante, judía"
+      "TURNO",
+      "Comida"
+    ]
+  },
+  {
+    "fecha": "2026-12-09",
+    "colegio": "jose",
+    "menu": [
+      "Judías verdes con salsa de tomate (Cocidas, Arroz rehogadas) Lomo",
+      "Tortilla de patata (Horneado) Ensalada",
+      "Ensalada de lechuga y zanahoria rallada (En crudo) Pan",
+      "Pan integral y agua Plátano",
+      "Manzana",
+      "KCAL Prot.(g) Hidr.(g) Lípid.(g) AGS.(g)",
+      "596,26 16,89 59,90 30,85 1,70"
     ]
   },
   {
@@ -329,6 +418,26 @@
     ]
   },
   {
+    "fecha": "2026-12-10",
+    "colegio": "jose",
+    "menu": [
+      "tres delicias (Cocido) Crema de de cerdo asado (Horneado) Pizza de de lechuga y maíz (En crudo, maíz cocido) Pan integral y agua Yogur natural/fruta",
+      "KCAL Prot.(g) Hidr.(g) Lípid.(g) AGS.(g) KCAL",
+      "773,71 46,01 109,54 14,20 3,51 690,52"
+    ]
+  },
+  {
+    "fecha": "2026-12-11",
+    "colegio": "jose",
+    "menu": [
+      "zanahorias ecológicas (Cocido)",
+      "la huerta (Horneado)",
+      "y agua",
+      "Prot.(g) Hidr.(g) Lípid.(g) AGS.(g)",
+      "21,25 62,86 20,09 4,38"
+    ]
+  },
+  {
     "fecha": "2026-12-14",
     "colegio": "adriana",
     "menu": [
@@ -336,41 +445,140 @@
     ]
   },
   {
+    "fecha": "2026-12-14",
+    "colegio": "jose",
+    "menu": [
+      "Brócoli rehogado",
+      "Ragout de magro de cerdo (Guiso)",
+      "Patatas dado horneadas",
+      "Pan y agua",
+      "Manzana",
+      "KCAL Prot.(g) Hidr.(g) Lípid.(g) AGS.(g)",
+      "630,18 38,85 82,98 15,32 3,08"
+    ]
+  },
+  {
     "fecha": "2026-12-15",
     "colegio": "adriana",
     "menu": [
-      "con Puré",
-      "Brócolirehogado patatas"
+      "Puré de calabacín",
+      "Pastel de pastor (alubia blanca patata)",
+      "Ensalada de lechuga maiz y zanahoria",
+      "Fruta de temporada"
+    ]
+  },
+  {
+    "fecha": "2026-12-15",
+    "colegio": "jose",
+    "menu": [
+      "Arroz con verduras (Cocido)",
+      "Dorada al horno",
+      "Ensalada de tomate (En crudo)",
+      "Pan y agua",
+      "Yogur natural/fruta",
+      "KCAL Prot.(g) Hidr.(g) Lípid.(g) AGS.(g)",
+      "3,08 656,65 18,98 102,00 18,42 4,24"
     ]
   },
   {
     "fecha": "2026-12-16",
     "colegio": "adriana",
     "menu": [
-      "patatas Arroz integral contomate Lentejascon calabaza",
-      "de verduras Pastel de pastor (alubiablanca, Polloasado Tortilla dejamón cocido Gallineta al horno",
-      "pimiento) patata)",
-      "Ensalada lechuga, aceitunas Ensalada delechuga Patatas provenzales",
-      "Ensalada verde Plátano",
-      "de lech 1ga, maiz y pimiento Yogur natural"
+      "Arroz integral contomate",
+      "Pollo asado",
+      "Ensalada lechuga, aceitunas pimiento verde",
+      "Pera",
+      "Panblanco"
+    ]
+  },
+  {
+    "fecha": "2026-12-16",
+    "colegio": "jose",
+    "menu": [
+      "Crema de calabaza (Cocido) Sopa",
+      "Filete de pollo empanado (Frito) Cocido",
+      "Ensalada de tomate y queso (En crudo) Pan",
+      "Pan integral y agua Plátano",
+      "Pera",
+      "KCAL Prot.(g) Hidr.(g) Lípid.(g) AGS.(g)",
+      "752,55 46,30 59,79 35,48 9,16"
+    ]
+  },
+  {
+    "fecha": "2026-12-17",
+    "colegio": "adriana",
+    "menu": [
+      "Lentejas con calabaza",
+      "Tortilla dejamón cocido",
+      "Ensalada de lechuga",
+      "Yogur natural",
+      "Panblanco"
+    ]
+  },
+  {
+    "fecha": "2026-12-17",
+    "colegio": "jose",
+    "menu": [
+      "de cocido completo (Cocido) Coditos completo (Cocido, y agua Tortilla francesa",
+      "Ensalada",
+      "Pan integral",
+      "Mandarina",
+      "KCAL Prot.(g) Hidr.(g) Lípid.(g) AGS.(g) KCAL",
+      "785,46 55,33 100,09 21,57 7,42 661,12"
     ]
   },
   {
     "fecha": "2026-12-18",
     "colegio": "adriana",
     "menu": [
-      "18 LOS",
-      "Sopaave con fideos"
+      "Sopaave con fideos",
+      "Gallineta al horno",
+      "Patatas provenzales",
+      "Plátano"
+    ]
+  },
+  {
+    "fecha": "2026-12-18",
+    "colegio": "jose",
+    "menu": [
+      "integrales con verduras y salsa de tomate rehogado)",
+      "francesa (Horneado)",
+      "de lechuga (En crudo)",
+      "y agua",
+      "Prot.(g) Hidr.(g) Lípid.(g) AGS.(g)",
+      "16,50 58,62 26,72 5,12"
+    ]
+  },
+  {
+    "fecha": "2026-12-21",
+    "colegio": "jose",
+    "menu": [
+      "Sopa de ave (Cocido)",
+      "Fingers de pollo (Frito)",
+      "Patatas dado horneadas",
+      "Postre",
+      "KCAL Prot.(g) Hidr.(g) Lípid.(g) AGS.(g)",
+      "739,26 46,04 61,90 35,02 5,86"
+    ]
+  },
+  {
+    "fecha": "2026-12-22",
+    "colegio": "jose",
+    "menu": [
+      "5,86"
     ]
   },
   {
     "fecha": "2026-12-23",
     "colegio": "adriana",
     "menu": [
-      "gratinados calientes nuppelis croquetada jamon F estivo",
-      "Frutadetemporada",
-      "Panblanco"
+      "F estivo"
     ]
+  },
+  {
+    "fecha": "2026-12-23",
+    "colegio": "jose",
+    "menu": []
   },
   {
     "fecha": "2026-12-24",
@@ -378,6 +586,23 @@
     "menu": [
       "F estivo"
     ]
+  },
+  {
+    "fecha": "2026-12-24",
+    "colegio": "jose",
+    "menu": []
+  },
+  {
+    "fecha": "2026-12-25",
+    "colegio": "adriana",
+    "menu": [
+      "F estivo"
+    ]
+  },
+  {
+    "fecha": "2026-12-25",
+    "colegio": "jose",
+    "menu": []
   },
   {
     "fecha": "2026-12-28",
@@ -389,5 +614,35 @@
       "MADO1214",
       "Juntos tu día día en a"
     ]
+  },
+  {
+    "fecha": "2026-12-28",
+    "colegio": "jose",
+    "menu": []
+  },
+  {
+    "fecha": "2026-12-29",
+    "colegio": "adriana",
+    "menu": [
+      "Macarrones gratinados",
+      "Entremeses calientes fempenaciles rusos croquelado jamon",
+      "Frutade temporada",
+      "Pan blanco"
+    ]
+  },
+  {
+    "fecha": "2026-12-29",
+    "colegio": "jose",
+    "menu": []
+  },
+  {
+    "fecha": "2026-12-30",
+    "colegio": "jose",
+    "menu": []
+  },
+  {
+    "fecha": "2026-12-31",
+    "colegio": "jose",
+    "menu": []
   }
 ]
