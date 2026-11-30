@@ -1,1 +1,183 @@
-[]
+[
+  {
+    "fecha": "2026-11-02",
+    "colegio": "jose",
+    "menu": [
+      "FESTIVO"
+    ]
+  },
+  {
+    "fecha": "2026-11-03",
+    "colegio": "jose",
+    "menu": [
+      "Menestra de verduras (Cocido y rehogado)",
+      "Cinta de cerdo adobada a la plancha",
+      "Ensalada de lechuga (En crudo)",
+      "Pan y agua",
+      "Yogur natural/fruta"
+    ]
+  },
+  {
+    "fecha": "2026-11-04",
+    "colegio": "jose",
+    "menu": [
+      "Paella mixta (Cocido, rehogado)",
+      "Tortilla francesa (Horneado)",
+      "Ensalada de tomate (En crudo)",
+      "Pan integral y agua",
+      "Pera"
+    ]
+  },
+  {
+    "fecha": "2026-11-05",
+    "colegio": "jose",
+    "menu": [
+      "Sopa de cocido completo (Cocido) Crema",
+      "Cocido completo Abadejo",
+      "Pan y agua Patatas",
+      "Plátano Pan",
+      "Manzana"
+    ]
+  },
+  {
+    "fecha": "2026-11-09",
+    "colegio": "jose",
+    "menu": [
+      "Patatas guisadas con rape",
+      "Lomo de cerdo asado con salsa de manzana (Plancha y horneado)",
+      "Ensalada mixta de tomate, lechuga y negras (En crudo)",
+      "Pan y agua",
+      "Manzana"
+    ]
+  },
+  {
+    "fecha": "2026-11-10",
+    "colegio": "jose",
+    "menu": [
+      "Crema de zanahorias ecológicas (Cocido)",
+      "Macarrones con boloñesa de soja texturizada (Cocido, rehogado) aceitunas Pan integral y agua",
+      "Pera"
+    ]
+  },
+  {
+    "fecha": "2026-11-11",
+    "colegio": "jose",
+    "menu": [
+      "Judías verdes con salsa de tomate (Cocidas, rehogadas)",
+      "Tortilla de patata (Horneado)",
+      "Ensalada mixta con queso (En crudo)",
+      "Pan y agua",
+      "Yogur natural/fruta"
+    ]
+  },
+  {
+    "fecha": "2026-11-12",
+    "colegio": "jose",
+    "menu": [
+      "Coditos integrales con tomate (Cocido, rehogado) Coliflor",
+      "Merluza a la romana (Frito) Ragout",
+      "Ensalada de lechuga y zanahoria rallada (En crudo) Patatas",
+      "Pan y agua Pan",
+      "Plátano Mandarina"
+    ]
+  },
+  {
+    "fecha": "2026-11-16",
+    "colegio": "jose",
+    "menu": [
+      "Crema de calabaza (Cocido)",
+      "Chuleta de aguja de cerdo a la plancha",
+      "Ensalada de tomate (En crudo)",
+      "Pan y agua",
+      "Yogur natural/fruta"
+    ]
+  },
+  {
+    "fecha": "2026-11-17",
+    "colegio": "jose",
+    "menu": [
+      "Lentejas a la jardinera (Estofado)",
+      "Huevos revueltos con jamón (Rehogado)",
+      "Patatas fritas",
+      "Pan y agua",
+      "Manzana"
+    ]
+  },
+  {
+    "fecha": "2026-11-18",
+    "colegio": "jose",
+    "menu": [
+      "Arroz pilaw con brócoli y jamón york (Rehogado)",
+      "Ragout de pollo al chilindrón (Guiso)",
+      "Ensalada de lechuga y maíz (En crudo, maíz cocido)",
+      "Pan integral y agua",
+      "Mandarina"
+    ]
+  },
+  {
+    "fecha": "2026-11-19",
+    "colegio": "jose",
+    "menu": [
+      "Sopa de cocido completo (Cocido) Espaguetis",
+      "Cocido completo tomate",
+      "Pan y agua Salmón",
+      "Plátano Ensalada",
+      "Pan",
+      "Pera"
+    ]
+  },
+  {
+    "fecha": "2026-11-23",
+    "colegio": "jose",
+    "menu": [
+      "Crema de brócoli (Cocido) / Brócoli rehogado",
+      "Croquetas de jamón (Frito)",
+      "Ensalada mixta de tomate, lechuga y negras (En crudo)",
+      "Pan y agua",
+      "Manzana"
+    ]
+  },
+  {
+    "fecha": "2026-11-24",
+    "colegio": "jose",
+    "menu": [
+      "Arroz con tomate (Cocido)",
+      "Huevo a la plancha aceitunas Ensalada de lechuga (En crudo)",
+      "Pan y agua",
+      "Mandarina"
+    ]
+  },
+  {
+    "fecha": "2026-11-25",
+    "colegio": "jose",
+    "menu": [
+      "Alubias blancas con verduras y huevo (Estofado, huevo cocido)",
+      "Contramuslo de pollo al ajillo (Horneado)",
+      "Ensalada mixta de tomate, lechuga y aceitunas negras (En crudo)",
+      "Pan integral y agua",
+      "Pera"
+    ]
+  },
+  {
+    "fecha": "2026-11-26",
+    "colegio": "jose",
+    "menu": [
+      "Macarrones integrales a la carbonara (Cocido y Patatas rehogado) Pizza de",
+      "Lubina al horno Ensalada",
+      "Patatas panaderas (Horneado) Pan",
+      "Pan y agua Yogur",
+      "Plátano"
+    ]
+  },
+  {
+    "fecha": "2026-11-30",
+    "colegio": "jose",
+    "menu": [
+      "Lentejas estofadas con chorizo (Estofado)",
+      "Cinta de cerdo adobada a la plancha",
+      "Patatas fritas",
+      "Pan y agua",
+      "Manzana"
+    ]
+  }
+]
