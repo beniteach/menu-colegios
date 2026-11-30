@@ -315,11 +315,8 @@ def _limpiar_linea_plato_adriana(linea: str) -> str:
 
 
 def parsear_menu_adriana_grid(url_pdf: str, hoy: date) -> list[dict]:
-    """
-    Descarga el PDF de Adriana desde Google Drive e intenta extraer la tabla mensual
-    en cuadrícula (Lunes..Viernes) con el mismo formato que el menú de Jose.
-    """
-    resp = requests.get(url_pdf, timeout=25, allow_redirects=True)
+    try:
+        resp = requests.get(url_pdf, timeout=25, allow_redirects=True)
         print(
             f"[DEBUG Adriana] status={resp.status_code}, "
             f"content-type={resp.headers.get('Content-Type')}, "
