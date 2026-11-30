@@ -516,6 +516,11 @@ def parsear_menu_adriana_grid(url_pdf: str, hoy: date) -> list[dict]:
                     ancho = float(pil_img.width)
                     alto = float(pil_img.height)
                     words = _palabras_desde_ocr(pil_img)
+                    muestra_ocr = " ".join(w["text"] for w in words[:40])
+                    print(
+                        f"[OCR Pág {idx + 1}] words={len(words)}, "
+                        f"inicio={muestra_ocr!r}"
+                    )
 
                 nuevos = _extraer_registros_de_palabras_adriana(
                     words, ancho, alto, hoy, fechas_vistas
