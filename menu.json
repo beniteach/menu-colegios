@@ -25,9 +25,9 @@
     "fecha": "2026-11-03",
     "colegio": "jose",
     "menu": [
-      "Menestra de verduras (Cocido y rehogado)",
-      "Cinta de cerdo adobada a la plancha",
-      "Ensalada de lechuga (En crudo)",
+      "Menestra de verduras",
+      "Cinta de cerdo",
+      "Ensalada de lechuga",
       "Pan y agua",
       "Yogur natural/fruta"
     ]
@@ -36,10 +36,8 @@
     "fecha": "2026-11-04",
     "colegio": "jose",
     "menu": [
-      "Paella mixta (Cocido, rehogado) Sopa",
-      "Tortilla francesa (Horneado) Cocido",
-      "Ensalada de tomate (En crudo) Pan",
-      "Pan integral y agua Plátano",
+      "(Cocido y rehogado) Paella mixta (Cocido, adobada a la plancha Tortilla francesa (Horneado) (En crudo) Ensalada de tomate (En",
+      "Pan integral y agua",
       "Pera"
     ]
   },
@@ -47,19 +45,20 @@
     "fecha": "2026-11-05",
     "colegio": "jose",
     "menu": [
-      "de cocido completo (Cocido) Crema de completo Abadejo y agua Patatas panaderas",
-      "Pan integral",
-      "Manzana"
+      "rehogado) Sopa de cocido completo (Cocido)",
+      "Cocido completo crudo) Pan y agua",
+      "Plátano"
     ]
   },
   {
     "fecha": "2026-11-06",
     "colegio": "jose",
     "menu": [
-      "calabacín ecológico (Cocido)",
-      "a la molinera (Frito)",
-      "panaderas (Horneado)",
-      "y agua"
+      "Crema de calabacín ecológico (Cocido)",
+      "Abadejo a la molinera (Frito)",
+      "Patatas panaderas (Horneado)",
+      "Pan integral y agua",
+      "Manzana"
     ]
   },
   {
@@ -81,9 +80,9 @@
     "fecha": "2026-11-09",
     "colegio": "jose",
     "menu": [
-      "Patatas guisadas con rape",
-      "Lomo de cerdo asado con salsa de manzana (Plancha y horneado)",
-      "Ensalada mixta de tomate, lechuga y aceitunas negras (En crudo)",
+      "Patatas guisadas",
+      "Lomo de (Plancha y",
+      "Ensalada negras (En",
       "Pan y agua",
       "Manzana"
     ]
@@ -92,20 +91,18 @@
     "fecha": "2026-11-10",
     "colegio": "jose",
     "menu": [
-      "Crema de zanahorias ecológicas (Cocido)",
-      "Macarrones con boloñesa de soja texturizada (Cocido, rehogado)",
-      "Pan integral y agua",
-      "Pera"
+      "con rape Crema de zanahorias cerdo asado con salsa de manzana Macarrones con horneado) (Cocido, rehogado)",
+      "mixta de tomate, lechuga y aceitunas Pan integral y agua crudo) Pera"
     ]
   },
   {
     "fecha": "2026-11-11",
     "colegio": "jose",
     "menu": [
-      "Judías verdes con salsa de tomate (Cocidas, Coditos rehogadas) Merluza",
-      "Tortilla de patata (Horneado) Ensalada",
-      "Ensalada mixta con queso (En crudo) Pan",
-      "Pan y agua Plátano",
+      "ecológicas (Cocido) Judías verdes con salsa boloñesa de soja texturizada rehogadas)",
+      "Tortilla de patata (Horneado)",
+      "Ensalada mixta con queso",
+      "Pan y agua",
       "Yogur natural/fruta"
     ]
   },
@@ -113,17 +110,21 @@
     "fecha": "2026-11-12",
     "colegio": "jose",
     "menu": [
-      "integrales con tomate (Cocido, rehogado) Coliflor rehogada a la romana (Frito) Ragout de de lechuga y zanahoria rallada (En crudo) Patatas dado y agua Pan integral",
-      "Mandarina"
+      "de tomate (Cocidas, Coditos integrales con tomate",
+      "Merluza a la romana (Frito)",
+      "Ensalada de lechuga y zanahoria (En crudo) Pan y agua",
+      "Plátano"
     ]
   },
   {
     "fecha": "2026-11-13",
     "colegio": "jose",
     "menu": [
-      "rehogada (Al vapor, rehogada)",
-      "de ternera (Guiso)",
-      "dado horneada y agua"
+      "(Cocido, rehogado) Coliflor rehogada (Al vapor, rehogada)",
+      "Ragout de ternera (Guiso)",
+      "rallada (En crudo) Patatas dado horneada",
+      "Pan integral y agua",
+      "Mandarina"
     ]
   },
   {
@@ -137,9 +138,9 @@
     "fecha": "2026-11-16",
     "colegio": "jose",
     "menu": [
-      "Crema de calabaza (Cocido)",
-      "Chuleta de aguja de cerdo a la plancha",
-      "Ensalada de tomate (En crudo)",
+      "Crema de",
+      "Chuleta de",
+      "Ensalada de",
       "Pan y agua",
       "Yogur natural/fruta"
     ]
@@ -148,9 +149,7 @@
     "fecha": "2026-11-17",
     "colegio": "jose",
     "menu": [
-      "Lentejas a la jardinera (Estofado)",
-      "Huevos revueltos con jamón (Rehogado)",
-      "Patatas fritas",
+      "calabaza (Cocido) Lentejas a la jardinera aguja de cerdo a la plancha Huevos revueltos tomate (En crudo) Patatas fritas",
       "Pan y agua",
       "Manzana"
     ]
@@ -159,10 +158,9 @@
     "fecha": "2026-11-18",
     "colegio": "jose",
     "menu": [
-      "Arroz pilaw con brócoli y jamón york (Rehogado) Sopa",
-      "Ragout de pollo al chilindrón (Guiso) Cocido",
-      "Ensalada de lechuga y maíz (En crudo, maíz cocido) Pan",
-      "Pan integral y agua Plátano",
+      "(Estofado) Arroz pilaw con brócoli con jamón (Rehogado) Ragout de pollo al chilindrón",
+      "Ensalada de lechuga y",
+      "Pan integral y agua",
       "Mandarina"
     ]
   },
@@ -170,28 +168,28 @@
     "fecha": "2026-11-19",
     "colegio": "jose",
     "menu": [
-      "de cocido completo (Cocido) Espaguetis completo tomate (Cocido, y agua Salmón",
-      "Ensalada",
-      "Pan integral",
-      "Pera"
+      "y jamón york (Rehogado) Sopa de cocido completo (Cocido) (Guiso) Cocido completo maíz (En crudo, maíz cocido) Pan y agua",
+      "Plátano"
     ]
   },
   {
     "fecha": "2026-11-20",
     "colegio": "jose",
     "menu": [
-      "integrales con verduras y salsa de (Cocido, rehogado)",
-      "al horno de lechuga (En crudo)",
-      "y agua"
+      "Espaguetis integrales con verduras y salsa de tomate (Cocido, rehogado)",
+      "Salmón al horno",
+      "Ensalada de lechuga (En crudo)",
+      "Pan integral y agua",
+      "Pera"
     ]
   },
   {
     "fecha": "2026-11-23",
     "colegio": "jose",
     "menu": [
-      "Crema de brócoli (Cocido) / Brócoli rehogado",
-      "Croquetas de jamón (Frito)",
-      "Ensalada mixta de tomate, lechuga y aceitunas negras (En crudo)",
+      "Crema de",
+      "Croquetas",
+      "Ensalada negras (En",
       "Pan y agua",
       "Manzana"
     ]
@@ -200,10 +198,7 @@
     "fecha": "2026-11-24",
     "colegio": "jose",
     "menu": [
-      "Arroz con tomate (Cocido)",
-      "Huevo a la plancha",
-      "Ensalada de lechuga (En crudo)",
-      "Pan y agua",
+      "brócoli (Cocido) / Brócoli rehogado Arroz con tomate de jamón (Frito) Huevo a la plancha mixta de tomate, lechuga y aceitunas Ensalada de lechuga crudo) Pan y agua",
       "Mandarina"
     ]
   },
@@ -211,10 +206,9 @@
     "fecha": "2026-11-25",
     "colegio": "jose",
     "menu": [
-      "Alubias blancas con verduras y huevo (Estofado, Macarrones huevo cocido) rehogado)",
-      "Contramuslo de pollo al ajillo (Horneado) Lubina",
-      "Ensalada mixta de tomate, lechuga y aceitunas Patatas negras (En crudo) Pan",
-      "Pan integral y agua Plátano",
+      "(Cocido) Alubias blancas con verduras huevo cocido) (En crudo) Contramuslo de pollo al",
+      "Ensalada mixta de tomate, negras (En crudo)",
+      "Pan integral y agua",
       "Pera"
     ]
   },
@@ -222,18 +216,21 @@
     "fecha": "2026-11-26",
     "colegio": "jose",
     "menu": [
-      "integrales a la carbonara (Cocido y Patatas con",
-      "Pizza de al horno Ensalada panaderas (Horneado) Pan integral y agua Yogur natural/fruta"
+      "y huevo (Estofado, Macarrones integrales a la carbonara rehogado)",
+      "ajillo (Horneado) Lubina al horno lechuga y aceitunas Patatas panaderas (Horneado)",
+      "Pan y agua",
+      "Plátano"
     ]
   },
   {
     "fecha": "2026-11-27",
     "colegio": "jose",
     "menu": [
-      "con merluza a la marinera (Horneado)",
-      "la huerta (Horneado)",
-      "de tomate y maíz (En crudo, maíz cocido)",
-      "y agua"
+      "(Cocido y Patatas con merluza a la marinera (Horneado)",
+      "Pizza de la huerta (Horneado)",
+      "Ensalada de tomate y maíz (En crudo, maíz cocido)",
+      "Pan integral y agua",
+      "Yogur natural/fruta"
     ]
   },
   {
@@ -256,8 +253,8 @@
     "fecha": "2026-11-30",
     "colegio": "jose",
     "menu": [
-      "Lentejas estofadas con chorizo (Estofado)",
-      "Cinta de cerdo adobada a la plancha",
+      "Lentejas",
+      "Cinta de cerdo",
       "Patatas fritas",
       "Pan y agua",
       "Manzana"
@@ -277,13 +274,13 @@
     "fecha": "2026-12-01",
     "colegio": "jose",
     "menu": [
-      "Macarrones integrales a la napolitana (Cocido, salsa rehogada)",
-      "Merluza en salsa verde (Horneado)",
-      "Ensalada de lechuga y zanahoria rallada (En crudo)",
+      "Macarrones integrales rehogada)",
+      "Merluza en salsa",
+      "Ensalada de lechuga",
       "Pan y agua",
       "Yogur natural/fruta",
-      "KCAL Prot.(g) Hidr.(g) Lípid.(g) AGS.(g)",
-      "742,16 40,78 97,50 20,59 5,59"
+      "KCAL Prot.(g)",
+      "742,16 40,78"
     ]
   },
   {
@@ -302,13 +299,12 @@
     "fecha": "2026-12-02",
     "colegio": "jose",
     "menu": [
-      "Crema de calabacín ecológico (Cocido) Sopa",
-      "Contramuslo de pollo a la crema (Horneado) Cocido",
-      "Ensalada mixta de tomate, lechuga y aceitunas Pan negras (En crudo) Plátano",
+      "a la napolitana (Cocido, salsa Crema de calabacín ecológico",
+      "Contramuslo de pollo a verde (Horneado) Ensalada mixta de tomate, y zanahoria rallada (En crudo) negras (En crudo)",
       "Pan integral y agua",
       "Pera",
-      "KCAL Prot.(g) Hidr.(g) Lípid.(g) AGS.(g)",
-      "619,39 38,17 26,52 40,92 10,54"
+      "Hidr.(g) Lípid.(g) AGS.(g) KCAL Prot.(g)",
+      "97,50 20,59 5,59 619,39 38,17"
     ]
   },
   {
@@ -328,11 +324,11 @@
     "fecha": "2026-12-03",
     "colegio": "jose",
     "menu": [
-      "de cocido completo (Cocido) Patatas guisadas completo Tortilla francesa y agua Ensalada",
-      "Pan integral",
-      "Mandarina",
-      "KCAL Prot.(g) Hidr.(g) Lípid.(g) AGS.(g) KCAL",
-      "785,46 55,33 100,09 21,57 7,42 688,27"
+      "(Cocido) Sopa de cocido completo (Cocido)",
+      "la crema (Horneado) Cocido completo lechuga y aceitunas Pan y agua",
+      "Plátano",
+      "Hidr.(g) Lípid.(g) AGS.(g) KCAL Prot.(g) Hidr.(g)",
+      "26,52 40,92 10,54 785,46 55,33 100,09"
     ]
   },
   {
@@ -351,11 +347,13 @@
     "fecha": "2026-12-04",
     "colegio": "jose",
     "menu": [
-      "guisadas con rape francesa (Horneado)",
-      "de tomate (En crudo)",
-      "y agua",
-      "Prot.(g) Hidr.(g) Lípid.(g) AGS.(g)",
-      "25,08 43,17 32,99 5,68"
+      "Patatas guisadas con rape",
+      "Tortilla francesa (Horneado)",
+      "Ensalada de tomate (En crudo)",
+      "Pan integral y agua",
+      "Mandarina",
+      "Lípid.(g) AGS.(g) KCAL Prot.(g) Hidr.(g) Lípid.(g) AGS.(g)",
+      "21,57 7,42 688,27 25,08 43,17 32,99 5,68"
     ]
   },
   {
@@ -401,13 +399,13 @@
     "fecha": "2026-12-09",
     "colegio": "jose",
     "menu": [
-      "Judías verdes con salsa de tomate (Cocidas, Arroz rehogadas) Lomo",
-      "Tortilla de patata (Horneado) Ensalada",
-      "Ensalada de lechuga y zanahoria rallada (En crudo) Pan",
-      "Pan integral y agua Plátano",
+      "Judías verdes con salsa rehogadas)",
+      "Tortilla de patata (Horneado)",
+      "Ensalada de lechuga y",
+      "Pan integral y agua",
       "Manzana",
-      "KCAL Prot.(g) Hidr.(g) Lípid.(g) AGS.(g)",
-      "596,26 16,89 59,90 30,85 1,70"
+      "KCAL Prot.(g)",
+      "596,26 16,89"
     ]
   },
   {
@@ -421,20 +419,24 @@
     "fecha": "2026-12-10",
     "colegio": "jose",
     "menu": [
-      "tres delicias (Cocido) Crema de de cerdo asado (Horneado) Pizza de de lechuga y maíz (En crudo, maíz cocido) Pan integral y agua Yogur natural/fruta",
-      "KCAL Prot.(g) Hidr.(g) Lípid.(g) AGS.(g) KCAL",
-      "773,71 46,01 109,54 14,20 3,51 690,52"
+      "de tomate (Cocidas, Arroz tres delicias (Cocido)",
+      "Lomo de cerdo asado (Horneado)",
+      "Ensalada de lechuga y maíz (En zanahoria rallada (En crudo) Pan y agua",
+      "Plátano",
+      "Hidr.(g) Lípid.(g) AGS.(g) KCAL Prot.(g) Hidr.(g)",
+      "59,90 30,85 1,70 773,71 46,01 109,54"
     ]
   },
   {
     "fecha": "2026-12-11",
     "colegio": "jose",
     "menu": [
-      "zanahorias ecológicas (Cocido)",
-      "la huerta (Horneado)",
-      "y agua",
-      "Prot.(g) Hidr.(g) Lípid.(g) AGS.(g)",
-      "21,25 62,86 20,09 4,38"
+      "Crema de zanahorias ecológicas (Cocido)",
+      "Pizza de la huerta (Horneado)",
+      "crudo, maíz cocido) Pan integral y agua",
+      "Yogur natural/fruta",
+      "Lípid.(g) AGS.(g) KCAL Prot.(g) Hidr.(g) Lípid.(g) AGS.(g)",
+      "14,20 3,51 690,52 21,25 62,86 20,09 4,38"
     ]
   },
   {
@@ -449,12 +451,12 @@
     "colegio": "jose",
     "menu": [
       "Brócoli rehogado",
-      "Ragout de magro de cerdo (Guiso)",
-      "Patatas dado horneadas",
+      "Ragout de",
+      "Patatas dado",
       "Pan y agua",
       "Manzana",
-      "KCAL Prot.(g) Hidr.(g) Lípid.(g) AGS.(g)",
-      "630,18 38,85 82,98 15,32 3,08"
+      "KCAL",
+      "630,18"
     ]
   },
   {
@@ -471,13 +473,11 @@
     "fecha": "2026-12-15",
     "colegio": "jose",
     "menu": [
-      "Arroz con verduras (Cocido)",
-      "Dorada al horno",
-      "Ensalada de tomate (En crudo)",
+      "Arroz con verduras magro de cerdo (Guiso) Dorada al horno horneadas Ensalada de tomate",
       "Pan y agua",
       "Yogur natural/fruta",
-      "KCAL Prot.(g) Hidr.(g) Lípid.(g) AGS.(g)",
-      "3,08 656,65 18,98 102,00 18,42 4,24"
+      "Prot.(g) Hidr.(g) Lípid.(g) AGS.(g) KCAL Prot.(g)",
+      "38,85 82,98 15,32 3,08 656,65 18,98"
     ]
   },
   {
@@ -495,13 +495,12 @@
     "fecha": "2026-12-16",
     "colegio": "jose",
     "menu": [
-      "Crema de calabaza (Cocido) Sopa",
-      "Filete de pollo empanado (Frito) Cocido",
-      "Ensalada de tomate y queso (En crudo) Pan",
-      "Pan integral y agua Plátano",
+      "(Cocido) Crema de calabaza (Cocido)",
+      "Filete de pollo empanado (En crudo) Ensalada de tomate y queso",
+      "Pan integral y agua",
       "Pera",
-      "KCAL Prot.(g) Hidr.(g) Lípid.(g) AGS.(g)",
-      "752,55 46,30 59,79 35,48 9,16"
+      "Hidr.(g) Lípid.(g) AGS.(g) KCAL Prot.(g)",
+      "102,00 18,42 4,24 752,55 46,30"
     ]
   },
   {
@@ -519,12 +518,10 @@
     "fecha": "2026-12-17",
     "colegio": "jose",
     "menu": [
-      "de cocido completo (Cocido) Coditos completo (Cocido, y agua Tortilla francesa",
-      "Ensalada",
-      "Pan integral",
-      "Mandarina",
-      "KCAL Prot.(g) Hidr.(g) Lípid.(g) AGS.(g) KCAL",
-      "785,46 55,33 100,09 21,57 7,42 661,12"
+      "Sopa de cocido completo (Cocido) (Frito) Cocido completo (En crudo) Pan y agua",
+      "Plátano",
+      "Hidr.(g) Lípid.(g) AGS.(g) KCAL Prot.(g) Hidr.(g)",
+      "59,79 35,48 9,16 785,46 55,33 100,09"
     ]
   },
   {
@@ -541,31 +538,36 @@
     "fecha": "2026-12-18",
     "colegio": "jose",
     "menu": [
-      "integrales con verduras y salsa de tomate rehogado)",
-      "francesa (Horneado)",
-      "de lechuga (En crudo)",
-      "y agua",
-      "Prot.(g) Hidr.(g) Lípid.(g) AGS.(g)",
-      "16,50 58,62 26,72 5,12"
+      "Coditos integrales con verduras y salsa de tomate (Cocido, rehogado)",
+      "Tortilla francesa (Horneado)",
+      "Ensalada de lechuga (En crudo)",
+      "Pan integral y agua",
+      "Mandarina",
+      "Lípid.(g) AGS.(g) KCAL Prot.(g) Hidr.(g) Lípid.(g) AGS.(g)",
+      "21,57 7,42 661,12 16,50 58,62 26,72 5,12"
     ]
   },
   {
     "fecha": "2026-12-21",
     "colegio": "jose",
     "menu": [
-      "Sopa de ave (Cocido)",
-      "Fingers de pollo (Frito)",
-      "Patatas dado horneadas",
+      "Sopa de ave",
+      "Fingers de",
+      "Patatas dado",
       "Postre",
-      "KCAL Prot.(g) Hidr.(g) Lípid.(g) AGS.(g)",
-      "739,26 46,04 61,90 35,02 5,86"
+      "KCAL",
+      "739,26"
     ]
   },
   {
     "fecha": "2026-12-22",
     "colegio": "jose",
     "menu": [
-      "5,86"
+      "(Cocido)",
+      "pollo (Frito)",
+      "horneadas",
+      "Prot.(g) Hidr.(g) Lípid.(g) AGS.(g)",
+      "46,04 61,90 35,02 5,86"
     ]
   },
   {
