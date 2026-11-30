@@ -155,11 +155,11 @@ def buscar_menu_jose(hoy: date) -> list[str]:
     encontrados = []
 
     try:
-        resp = requests.get(PLANTILLA_JOSE_PDF, timeout=15)
+        resp = requests.get(URL_JOSE_WEB, timeout=15)
         resp.raise_for_status()
         soup = BeautifulSoup(resp.text, "html.parser")
         for a in soup.find_all("a", href=True):
-            href_abs = urljoin(PLANTILLA_JOSE_PDF, a["href"]).split("#")[0]
+            href_abs = urljoin(URL_JOSE_WEB, a["href"]).split("#")[0]
             if re.search(
                 rf"MENU_10_GNR.*_{re.escape(sufijo)}\.pdf(\?.*)?$",
                 href_abs,
