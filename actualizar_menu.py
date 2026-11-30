@@ -75,6 +75,19 @@ PALABRAS_EXCLUIR_ADRIANA = (
     "comedor_normas",
     "proyecto",
     "calendario_escolar",
+    "basal",
+    "no gluten",
+    "sin gluten",
+    "vegetariano",
+    "alergeno",
+    "alérgeno",
+    "ausolan",
+    "menuo",
+    "festivo",
+    "desayuno",
+    "desayunos",
+    "aula matinal",
+    "turno infantil",
 )
 
 
