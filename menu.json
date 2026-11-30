@@ -21,10 +21,10 @@
     "fecha": "2026-11-04",
     "colegio": "jose",
     "menu": [
-      "Paella mixta (Cocido, rehogado)",
-      "Tortilla francesa (Horneado)",
-      "Ensalada de tomate (En crudo)",
-      "Pan integral y agua",
+      "Paella mixta (Cocido, rehogado) Sopa",
+      "Tortilla francesa (Horneado) Cocido",
+      "Ensalada de tomate (En crudo) Pan",
+      "Pan integral y agua Plátano",
       "Pera"
     ]
   },
@@ -32,11 +32,19 @@
     "fecha": "2026-11-05",
     "colegio": "jose",
     "menu": [
-      "Sopa de cocido completo (Cocido) Crema",
-      "Cocido completo Abadejo",
-      "Pan y agua Patatas",
-      "Plátano Pan",
+      "de cocido completo (Cocido) Crema de completo Abadejo y agua Patatas panaderas",
+      "Pan integral",
       "Manzana"
+    ]
+  },
+  {
+    "fecha": "2026-11-06",
+    "colegio": "jose",
+    "menu": [
+      "calabacín ecológico (Cocido)",
+      "a la molinera (Frito)",
+      "panaderas (Horneado)",
+      "y agua"
     ]
   },
   {
@@ -45,7 +53,7 @@
     "menu": [
       "Patatas guisadas con rape",
       "Lomo de cerdo asado con salsa de manzana (Plancha y horneado)",
-      "Ensalada mixta de tomate, lechuga y negras (En crudo)",
+      "Ensalada mixta de tomate, lechuga y aceitunas negras (En crudo)",
       "Pan y agua",
       "Manzana"
     ]
@@ -55,7 +63,8 @@
     "colegio": "jose",
     "menu": [
       "Crema de zanahorias ecológicas (Cocido)",
-      "Macarrones con boloñesa de soja texturizada (Cocido, rehogado) aceitunas Pan integral y agua",
+      "Macarrones con boloñesa de soja texturizada (Cocido, rehogado)",
+      "Pan integral y agua",
       "Pera"
     ]
   },
@@ -63,10 +72,10 @@
     "fecha": "2026-11-11",
     "colegio": "jose",
     "menu": [
-      "Judías verdes con salsa de tomate (Cocidas, rehogadas)",
-      "Tortilla de patata (Horneado)",
-      "Ensalada mixta con queso (En crudo)",
-      "Pan y agua",
+      "Judías verdes con salsa de tomate (Cocidas, Coditos rehogadas) Merluza",
+      "Tortilla de patata (Horneado) Ensalada",
+      "Ensalada mixta con queso (En crudo) Pan",
+      "Pan y agua Plátano",
       "Yogur natural/fruta"
     ]
   },
@@ -74,11 +83,17 @@
     "fecha": "2026-11-12",
     "colegio": "jose",
     "menu": [
-      "Coditos integrales con tomate (Cocido, rehogado) Coliflor",
-      "Merluza a la romana (Frito) Ragout",
-      "Ensalada de lechuga y zanahoria rallada (En crudo) Patatas",
-      "Pan y agua Pan",
-      "Plátano Mandarina"
+      "integrales con tomate (Cocido, rehogado) Coliflor rehogada a la romana (Frito) Ragout de de lechuga y zanahoria rallada (En crudo) Patatas dado y agua Pan integral",
+      "Mandarina"
+    ]
+  },
+  {
+    "fecha": "2026-11-13",
+    "colegio": "jose",
+    "menu": [
+      "rehogada (Al vapor, rehogada)",
+      "de ternera (Guiso)",
+      "dado horneada y agua"
     ]
   },
   {
@@ -107,10 +122,10 @@
     "fecha": "2026-11-18",
     "colegio": "jose",
     "menu": [
-      "Arroz pilaw con brócoli y jamón york (Rehogado)",
-      "Ragout de pollo al chilindrón (Guiso)",
-      "Ensalada de lechuga y maíz (En crudo, maíz cocido)",
-      "Pan integral y agua",
+      "Arroz pilaw con brócoli y jamón york (Rehogado) Sopa",
+      "Ragout de pollo al chilindrón (Guiso) Cocido",
+      "Ensalada de lechuga y maíz (En crudo, maíz cocido) Pan",
+      "Pan integral y agua Plátano",
       "Mandarina"
     ]
   },
@@ -118,12 +133,19 @@
     "fecha": "2026-11-19",
     "colegio": "jose",
     "menu": [
-      "Sopa de cocido completo (Cocido) Espaguetis",
-      "Cocido completo tomate",
-      "Pan y agua Salmón",
-      "Plátano Ensalada",
-      "Pan",
+      "de cocido completo (Cocido) Espaguetis completo tomate (Cocido, y agua Salmón",
+      "Ensalada",
+      "Pan integral",
       "Pera"
+    ]
+  },
+  {
+    "fecha": "2026-11-20",
+    "colegio": "jose",
+    "menu": [
+      "integrales con verduras y salsa de (Cocido, rehogado)",
+      "al horno de lechuga (En crudo)",
+      "y agua"
     ]
   },
   {
@@ -132,7 +154,7 @@
     "menu": [
       "Crema de brócoli (Cocido) / Brócoli rehogado",
       "Croquetas de jamón (Frito)",
-      "Ensalada mixta de tomate, lechuga y negras (En crudo)",
+      "Ensalada mixta de tomate, lechuga y aceitunas negras (En crudo)",
       "Pan y agua",
       "Manzana"
     ]
@@ -142,7 +164,8 @@
     "colegio": "jose",
     "menu": [
       "Arroz con tomate (Cocido)",
-      "Huevo a la plancha aceitunas Ensalada de lechuga (En crudo)",
+      "Huevo a la plancha",
+      "Ensalada de lechuga (En crudo)",
       "Pan y agua",
       "Mandarina"
     ]
@@ -151,10 +174,10 @@
     "fecha": "2026-11-25",
     "colegio": "jose",
     "menu": [
-      "Alubias blancas con verduras y huevo (Estofado, huevo cocido)",
-      "Contramuslo de pollo al ajillo (Horneado)",
-      "Ensalada mixta de tomate, lechuga y aceitunas negras (En crudo)",
-      "Pan integral y agua",
+      "Alubias blancas con verduras y huevo (Estofado, Macarrones huevo cocido) rehogado)",
+      "Contramuslo de pollo al ajillo (Horneado) Lubina",
+      "Ensalada mixta de tomate, lechuga y aceitunas Patatas negras (En crudo) Pan",
+      "Pan integral y agua Plátano",
       "Pera"
     ]
   },
@@ -162,11 +185,18 @@
     "fecha": "2026-11-26",
     "colegio": "jose",
     "menu": [
-      "Macarrones integrales a la carbonara (Cocido y Patatas rehogado) Pizza de",
-      "Lubina al horno Ensalada",
-      "Patatas panaderas (Horneado) Pan",
-      "Pan y agua Yogur",
-      "Plátano"
+      "integrales a la carbonara (Cocido y Patatas con",
+      "Pizza de al horno Ensalada panaderas (Horneado) Pan integral y agua Yogur natural/fruta"
+    ]
+  },
+  {
+    "fecha": "2026-11-27",
+    "colegio": "jose",
+    "menu": [
+      "con merluza a la marinera (Horneado)",
+      "la huerta (Horneado)",
+      "de tomate y maíz (En crudo, maíz cocido)",
+      "y agua"
     ]
   },
   {
