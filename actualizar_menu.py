@@ -73,31 +73,50 @@ def buscar_menu_adriana(hoy: date) -> list[str]:
     resp.raise_for_status()
     soup = BeautifulSoup(resp.text, "html.parser")
 
-    enlaces = []
-    for a in soup.find_all("a", href=True):
-        href = a["href"].strip()
-        if not href or href.startswith("#"):
-            continue
+    candidatos_mes = []
+    candidatos_generales = []
 
-        contenedor = a.find_parent(["article", "section", "div", "li", "p", "td"])
+    nodos_url = []
+    for tag in soup.find_all(["a", "iframe"]):
+        url = (tag.get("href") or tag.get("src") or "").strip()
+        if not url and tag.name == "a":
+            for attr, val in tag.attrs.items():
+                if isinstance(val, str) and ("drive.google.com" in val or ".pdf" in val.lower()):
+                    url = val.strip()
+                    break
+        if url and not url.startswith("#"):
+            nodos_url.append((tag, url))
+
+    for tag, href in nodos_url:
+        prev_heading = tag.find_previous(["h1", "h2", "h3", "h4"])
+        contenedor = tag.find_parent(["article", "section", "div", "li", "p", "td"])
         texto_contexto = " ".join([
-            a.get_text(" ", strip=True),
+            tag.get_text(" ", strip=True),
+            prev_heading.get_text(" ", strip=True) if prev_heading else "",
             contenedor.get_text(" ", strip=True) if contenedor else "",
             href,
         ]).lower()
 
         es_drive_o_pdf = "drive.google.com" in href.lower() or ".pdf" in href.lower()
-        if mes_nombre in texto_contexto and es_drive_o_pdf:
-            match = re.search(r"drive\.google\.com/file/d/([a-zA-Z0-9_-]+)", href)
-            if match:
-                file_id = match.group(1)
-                enlaces.append(f"https://drive.google.com/uc?export=download&id={file_id}")
-            else:
-                url_limpia = urljoin(URL_ADRIANA, href).split("#")[0]
-                if url_limpia.rstrip("/") != URL_ADRIANA.rstrip("/"):
-                    enlaces.append(url_limpia)
+        if not es_drive_o_pdf:
+            continue
 
-    return list(dict.fromkeys(enlaces))
+        match = re.search(r"drive\.google\.com/file/d/([a-zA-Z0-9_-]+)", href)
+        url_final = (
+            f"https://drive.google.com/uc?export=download&id={match.group(1)}"
+            if match
+            else urljoin(URL_ADRIANA, href).split("#")[0]
+        )
+
+        if url_final.rstrip("/") == URL_ADRIANA.rstrip("/"):
+            continue
+
+        candidatos_generales.append(url_final)
+        if mes_nombre in texto_contexto:
+            candidatos_mes.append(url_final)
+
+    resultado = candidatos_mes or candidatos_generales
+    return list(dict.fromkeys(resultado))
 
 
 def buscar_menu_jose(hoy: date) -> list[str]:
