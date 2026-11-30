@@ -1,5 +1,41 @@
 [
   {
+    "fecha": "2026-11-01",
+    "colegio": "adriana",
+    "menu": [
+      "DÍA DESAYUNO PRINCIPAL TODOS LOS DÍAS",
+      "Vaso de leche con ColaCao + zumos",
+      "Cereales variados + frutas",
+      "Vaso de leche con ColaCao + zumos",
+      "Tostadas con tomate variados + frutas",
+      "Vaso de leche con ColaCao + zumos",
+      "Bizcocho casero variados + frutas",
+      "Vaso de leche con ColaCao + zumos",
+      "Sándwich mixto variados + frutas",
+      "Vaso de leche con ColaCao + zumos",
+      "Churros variados + frutas"
+    ]
+  },
+  {
+    "fecha": "2026-11-02",
+    "colegio": "adriana",
+    "menu": [
+      "DÍA DESAYUNO PRINCIPAL TODOS LOS DÍAS",
+      "Vaso de leche con ColaCao + zumos",
+      "Tostadas con tomate variados + frutas",
+      "Vaso de leche con ColaCao + zumos",
+      "Bizcocho casero variados + frutas",
+      "Vaso de leche con ColaCao + zumos",
+      "Sándwich mixto variados + frutas",
+      "Vaso de leche con ColaCao + zumos",
+      "Churros variados + frutas",
+      "Vaso de leche con ColaCao + zumos",
+      "Tortitas caseras variados + frutas las preparaciones cambian de día para dar variedad y evitar repetir siempre el mismo desayuno",
+      "FUNDACIÓN EDUCATIVA SANTÍSIMA TRINIDAD – FEST – Colegio Santísima Trinidad (Alcorcón)",
+      "C/ Ribadavia 2, 28925 Telf: 916191823 Código Centro: 28000947 CIF G88036165 web: stma-alcorcon.centrosfest.net @trinitariosALC"
+    ]
+  },
+  {
     "fecha": "2026-11-02",
     "colegio": "jose",
     "menu": [
