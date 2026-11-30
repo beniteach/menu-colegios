@@ -69,7 +69,6 @@ def enviar_telegram(texto: str) -> None:
 
 def buscar_menu_adriana(hoy: date) -> list[str]:
     mes_nombre = MESES_ES[hoy.month]
-    anio_str = str(hoy.year)
     resp = requests.get(URL_ADRIANA, timeout=15)
     resp.raise_for_status()
     soup = BeautifulSoup(resp.text, "html.parser")
@@ -80,13 +79,15 @@ def buscar_menu_adriana(hoy: date) -> list[str]:
         if not href or href.startswith("#"):
             continue
 
+        contenedor = a.find_parent(["article", "section", "div", "li", "p", "td"])
         texto_contexto = " ".join([
             a.get_text(" ", strip=True),
-            a.parent.get_text(" ", strip=True) if a.parent else "",
+            contenedor.get_text(" ", strip=True) if contenedor else "",
             href,
         ]).lower()
 
-        if mes_nombre in texto_contexto and (anio_str in texto_contexto or hoy.strftime("%y_%m") in texto_contexto):
+        es_drive_o_pdf = "drive.google.com" in href.lower() or ".pdf" in href.lower()
+        if mes_nombre in texto_contexto and es_drive_o_pdf:
             match = re.search(r"drive\.google\.com/file/d/([a-zA-Z0-9_-]+)", href)
             if match:
                 file_id = match.group(1)
