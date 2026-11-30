@@ -43,6 +43,16 @@ LINEAS_IGNORAR_ADRIANA = (
     "menuo",
     "festivo",
 )
+PALABRAS_EXCLUIR_ADRIANA = (
+    "convivencia",
+    "normativa",
+    "reglamento",
+    "matricula",
+    "matrícula",
+    "beca",
+    "comedor_normas",
+    "proyecto",
+    "calendario_escolar",
 
 def _limpiar_linea_plato_adriana(linea: str) -> str:
     limpia = re.sub(r"\s+", " ", linea).strip(" •-–—\t")
@@ -74,7 +84,7 @@ def buscar_menu_adriana(hoy: date) -> list[str]:
     soup = BeautifulSoup(resp.text, "html.parser")
 
     candidatos_mes = []
-    candidatos_generales = []
+    candidatos_drive = []
 
     nodos_url = []
     for tag in soup.find_all(["a", "iframe"]):
@@ -97,8 +107,13 @@ def buscar_menu_adriana(hoy: date) -> list[str]:
             href,
         ]).lower()
 
-        es_drive_o_pdf = "drive.google.com" in href.lower() or ".pdf" in href.lower()
-        if not es_drive_o_pdf:
+        if any(excluida in texto_contexto for excluida in PALABRAS_EXCLUIR_ADRIANA):
+            continue
+
+        es_drive = "drive.google.com" in href.lower()
+        es_pdf_menu = ".pdf" in href.lower() and ("menu" in texto_contexto or "menú" in texto_contexto or "comedor" in texto_contexto)
+
+        if not (es_drive or es_pdf_menu):
             continue
 
         match = re.search(r"drive\.google\.com/file/d/([a-zA-Z0-9_-]+)", href)
@@ -111,11 +126,11 @@ def buscar_menu_adriana(hoy: date) -> list[str]:
         if url_final.rstrip("/") == URL_ADRIANA.rstrip("/"):
             continue
 
-        candidatos_generales.append(url_final)
+        candidatos_drive.append(url_final)
         if mes_nombre in texto_contexto:
             candidatos_mes.append(url_final)
 
-    resultado = candidatos_mes or candidatos_generales
+    resultado = candidatos_mes or candidatos_drive
     return list(dict.fromkeys(resultado))
 
 
