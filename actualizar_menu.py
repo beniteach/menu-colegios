@@ -30,6 +30,21 @@ MESES_ES = {
     12: "diciembre",
 }
 
+MESES_INV = {
+    "enero": 1,
+    "febrero": 2,
+    "marzo": 3,
+    "abril": 4,
+    "mayo": 5,
+    "junio": 6,
+    "julio": 7,
+    "agosto": 8,
+    "septiembre": 9,
+    "octubre": 10,
+    "noviembre": 11,
+    "diciembre": 12,
+}
+
 DIAS_SEMANA = ["LUNES", "MARTES", "MIÉRCOLES", "JUEVES", "VIERNES"]
 
 LINEAS_IGNORAR_ADRIANA = (
@@ -72,6 +87,24 @@ def _limpiar_linea_plato_adriana(linea: str) -> str:
         return ""
     return limpia
 
+def _detectar_mes_anio_en_palabras(words: list[dict], hoy: date) -> tuple[int, int]:
+    texto_bajo = " ".join(w["text"].lower() for w in words)
+    mes_detectado = hoy.month
+    for nombre_mes, num_mes in MESES_INV.items():
+        if nombre_mes in texto_bajo:
+            mes_detectado = num_mes
+            break
+
+    anio_detectado = hoy.year
+    match_anio = re.search(r"\b(202\d)\b", texto_bajo)
+    if match_anio:
+        anio_detectado = int(match_anio.group(1))
+    elif mes_detectado < hoy.month and hoy.month == 12:
+        anio_detectado = hoy.year + 1
+
+    return anio_detectado, mes_detectado
+
+
 def _extraer_registros_de_palabras_adriana(
     words: list[dict],
     ancho_pagina: float,
@@ -82,122 +115,130 @@ def _extraer_registros_de_palabras_adriana(
     if not words:
         return []
 
-    cabeceras_x0 = {}
-    for w in words:
-        txt_up = (
-            w["text"]
-            .strip()
-            .upper()
-            .replace("É", "E")
-            .replace("Á", "A")
-        )
-        if txt_up in {"LUNES", "MARTES", "MIERCOLES", "JUEVES", "VIERNES"}:
-            if txt_up not in cabeceras_x0 or w["x0"] < cabeceras_x0[txt_up]:
-                cabeceras_x0[txt_up] = w["x0"]
+    anio_pdf, mes_pdf = _detectar_mes_anio_en_palabras(words, hoy)
 
-    orden_dias = ["LUNES", "MARTES", "MIERCOLES", "JUEVES", "VIERNES"]
-    cols_detectadas = [(d, cabeceras_x0[d]) for d in orden_dias if d in cabeceras_x0]
-    if len(cols_detectadas) < 2:
-        return []
-
-    cols_detectadas.sort(key=lambda item: item[1])
-    col_x0s = [x for _, x in cols_detectadas]
-
-    rangos_x = []
-    for i, x0_actual in enumerate(col_x0s):
-        x_min = max(0.0, x0_actual - 15.0)
-        x_max = (col_x0s[i + 1] - 10.0) if i + 1 < len(col_x0s) else ancho_pagina
-        rangos_x.append((x_min, x_max))
-
+    # 1. Localizar números de día (1..31) en la zona de cuadrícula
     candidatos_dia = []
     for w in words:
-        txt = w["text"].strip()
+        txt = w["text"].strip().rstrip(".,:")
         if re.fullmatch(r"\d{1,2}", txt):
             val = int(txt)
-            if 1 <= val <= 31 and w["top"] > 40:
-                candidatos_dia.append({"dia": val, "x0": w["x0"], "top": w["top"]})
+            # Evitar números de porcentaje/código tipo 000 o años
+            if 1 <= val <= 31 and w["top"] > alto_pagina * 0.08:
+                candidatos_dia.append({
+                    "dia": val,
+                    "x0": float(w["x0"]),
+                    "top": float(w["top"]),
+                })
 
     if not candidatos_dia:
         return []
 
+    # Agrupar números de día en filas horizontales (cada fila suele ser una semana o bloque)
     candidatos_dia.sort(key=lambda d: (d["top"], d["x0"]))
-    filas_semana = []
+    filas_dias = []
     for item in candidatos_dia:
-        if not filas_semana or abs(item["top"] - filas_semana[-1][0]) > 22:
-            filas_semana.append([item["top"], [item]])
+        if not filas_dias or abs(item["top"] - filas_dias[-1][0]) > 25:
+            filas_dias.append([item["top"], [item]])
         else:
-            filas_semana[-1][1].append(item)
-            filas_semana[-1][0] = sum(x["top"] for x in filas_semana[-1][1]) / len(
-                filas_semana[-1][1]
+            filas_dias[-1][1].append(item)
+            filas_dias[-1][0] = sum(x["top"] for x in filas_dias[-1][1]) / len(
+                filas_dias[-1][1]
             )
 
+    # Quedarnos con las filas que tengan al menos 2 días distintos en orden creciente
+    filas_validas = []
+    for top_fila, items in filas_dias:
+        items_ord = sorted(items, key=lambda x: x["x0"])
+        unicos_x = []
+        for it in items_ord:
+            if not unicos_x or abs(it["x0"] - unicos_x[-1]["x0"]) > 25:
+                unicos_x.append(it)
+        if len(unicos_x) >= 2:
+            filas_validas.append((top_fila, unicos_x))
+
+    if not filas_validas:
+        return []
+
+    # 2. Agrupar todas las palabras en líneas horizontales
     lineas_visuales = []
-    for w in sorted(words, key=lambda x: (round(x["top"] / 8), x["x0"])):
+    for w in sorted(words, key=lambda x: (round(x["top"] / 10), x["x0"])):
         placed = False
         for grupo in lineas_visuales:
-            if abs(grupo[0]["top"] - w["top"]) <= 8:
+            if abs(grupo[0]["top"] - w["top"]) <= 10:
                 grupo.append(w)
                 placed = True
                 break
         if not placed:
             lineas_visuales.append([w])
 
+    # 3. Para cada bloque de días, asignar las líneas situadas debajo de esos números de día
+    #    hasta la siguiente fila de días (o el final de la tabla)
     registros = []
-    for s_idx, (top_inicio, dias_grp) in enumerate(filas_semana):
-        top_fin = (
-            filas_semana[s_idx + 1][0] - 6
-            if s_idx + 1 < len(filas_semana)
-            else alto_pagina
+    for idx_f, (top_dias, dias_col) in enumerate(filas_validas):
+        top_limite = (
+            filas_validas[idx_f + 1][0] - 8
+            if idx_f + 1 < len(filas_validas)
+            else alto_pagina * 0.92
         )
 
-        dia_por_col = {}
-        for d in dias_grp:
-            mejor_col = min(
-                range(len(col_x0s)),
-                key=lambda c: abs(col_x0s[c] - d["x0"]),
-            )
-            if mejor_col not in dia_por_col:
-                dia_por_col[mejor_col] = d["dia"]
+        # Construir rangos X por cada número de día detectado en esta fila
+        columnas_dia = []
+        for i, d_info in enumerate(dias_col):
+            x_center = d_info["x0"]
+            x_prev = dias_col[i - 1]["x0"] if i > 0 else 0.0
+            x_next = dias_col[i + 1]["x0"] if i + 1 < len(dias_col) else ancho_pagina
 
-        platos_col = defaultdict(list)
+            x_min = (x_prev + x_center) / 2.0 if i > 0 else max(0.0, x_center - 40.0)
+            x_max = (x_center + x_next) / 2.0 if i + 1 < len(dias_col) else min(ancho_pagina, x_center + 260.0)
+
+            columnas_dia.append({
+                "dia": d_info["dia"],
+                "x_min": x_min,
+                "x_max": x_max,
+            })
+
+        platos_por_dia = defaultdict(list)
         for grupo in lineas_visuales:
             y_mid = sum(w["top"] for w in grupo) / len(grupo)
-            if not (top_inicio + 3 < y_mid < top_fin):
+            if not (top_dias + 4 < y_mid < top_limite):
                 continue
 
-            for c_idx, (x_min, x_max) in enumerate(rangos_x):
-                if c_idx not in dia_por_col:
-                    continue
+            for col in columnas_dia:
                 palabras_celda = [
                     w["text"].strip()
                     for w in sorted(grupo, key=lambda x: x["x0"])
-                    if x_min <= w["x0"] < x_max
-                    and w["text"].strip().upper().replace("É", "E").replace("Á", "A")
-                    not in {"LUNES", "MARTES", "MIERCOLES", "JUEVES", "VIERNES"}
+                    if col["x_min"] <= w["x0"] < col["x_max"]
                 ]
-                linea_limpia = _limpiar_linea_adriana(" ".join(palabras_celda))
-                if not linea_limpia:
+                if not palabras_celda:
+                    continue
+                texto_celda = _limpiar_linea_adriana(" ".join(palabras_celda))
+                if not texto_celda:
                     continue
 
-                actual = platos_col[c_idx]
-                if actual and (
-                    linea_limpia.startswith("(")
-                    or (linea_limpia[0].islower() and not actual[-1].endswith(")"))
+                lista_platos = platos_por_dia[col["dia"]]
+                if lista_platos and (
+                    texto_celda.startswith("(")
+                    or texto_celda[0].islower()
                 ):
-                    actual[-1] = f"{actual[-1]} {linea_limpia}".strip()
+                    lista_platos[-1] = f"{lista_platos[-1]} {texto_celda}".strip()
                 else:
-                    actual.append(linea_limpia)
+                    lista_platos.append(texto_celda)
 
-        for c_idx, dia_num in dia_por_col.items():
+        for col in columnas_dia:
+            dia_num = col["dia"]
             try:
-                fecha_iso = date(hoy.year, hoy.month, dia_num).isoformat()
+                fecha_iso = date(anio_pdf, mes_pdf, dia_num).isoformat()
             except ValueError:
                 continue
+
             if fecha_iso in fechas_vistas:
                 continue
-            platos = platos_col.get(c_idx, [])
+
+            platos = platos_por_dia.get(dia_num, [])
             if not platos:
                 continue
+
             fechas_vistas.add(fecha_iso)
             registros.append({
                 "fecha": fecha_iso,
