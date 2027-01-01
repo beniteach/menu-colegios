@@ -649,5 +649,122 @@
     "fecha": "2026-12-31",
     "colegio": "jose",
     "menu": []
+  },
+  {
+    "fecha": "2027-12-01",
+    "colegio": "adriana",
+    "menu": [
+      "Arroz marinera",
+      "Cinta de lomo adobadaal horno",
+      "Ensalada lechuga, aceitunas pimiento verde",
+      "Fruta de temporada"
+    ]
+  },
+  {
+    "fecha": "2027-12-02",
+    "colegio": "adriana",
+    "menu": [
+      "Guisantescon jamón huevo cocido",
+      "Contramuslo de pollo al ajillo o",
+      "Patatasala griega",
+      "Pera",
+      "Panblanco",
+      "Paellade verdura (zanahoria guisante judía verde)"
+    ]
+  },
+  {
+    "fecha": "2027-12-03",
+    "colegio": "adriana",
+    "menu": [
+      "Alubias pintas estofadas",
+      "Tortilla de patata casera",
+      "Ensalada de lechuga, aceitunas maíz",
+      "Yogur natural",
+      "Panblanco",
+      "Puré de verdura",
+      "Bacaladitosalaandaluza"
+    ]
+  },
+  {
+    "fecha": "2027-12-04",
+    "colegio": "adriana",
+    "menu": [
+      "Espaguetis integrales contomate",
+      "Salmón en salsa de soja",
+      "Ensalada arcoiris (Lechuga, maiz tomate zanahoria)",
+      "Plátano",
+      "Sopadecocido",
+      "Cocido completo"
+    ]
+  },
+  {
+    "fecha": "2027-12-06",
+    "colegio": "adriana",
+    "menu": [
+      "INFANTIL"
+    ]
+  },
+  {
+    "fecha": "2027-12-09",
+    "colegio": "adriana",
+    "menu": [
+      "Crema de coliflor",
+      "Merluza al horno",
+      "Ensalada lechuga, aceitunas pimiento verde",
+      "Manzana",
+      "Panblanco"
+    ]
+  },
+  {
+    "fecha": "2027-12-15",
+    "colegio": "adriana",
+    "menu": [
+      "Puré de calabacín",
+      "Pastel de pastor (alubia blanca patata)",
+      "Ensalada de lechuga maiz y zanahoria",
+      "Fruta de temporada"
+    ]
+  },
+  {
+    "fecha": "2027-12-16",
+    "colegio": "adriana",
+    "menu": [
+      "Arroz integral contomate",
+      "Pollo asado",
+      "Ensalada lechuga, aceitunas pimiento verde",
+      "Pera",
+      "Panblanco"
+    ]
+  },
+  {
+    "fecha": "2027-12-17",
+    "colegio": "adriana",
+    "menu": [
+      "Lentejas con calabaza",
+      "Tortilla dejamón cocido",
+      "Ensalada de lechuga",
+      "Yogur natural",
+      "Panblanco"
+    ]
+  },
+  {
+    "fecha": "2027-12-18",
+    "colegio": "adriana",
+    "menu": [
+      "Sopaave con fideos",
+      "Gallineta al horno",
+      "Patatas provenzales",
+      "Plátano"
+    ]
+  },
+  {
+    "fecha": "2027-12-29",
+    "colegio": "adriana",
+    "menu": [
+      "Macarrones gratinados",
+      "Entremeses calientes fempenaciles rusos croquelado jamon",
+      "Frutade temporada",
+      "Pan blanco"
+    ]
   }
 ]
